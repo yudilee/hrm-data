@@ -19,26 +19,43 @@ class BackupService
     protected function createMySqlCnf(string $dbHost, string $dbPort, string $dbUser, string $dbPass): string
     {
         $cnfFile = tempnam(sys_get_temp_dir(), 'mysql');
+        $escapeIni = static fn (string $val): string => '"'.str_replace(['\\', '"'], ['\\\\', '\\"'], $val).'"';
         file_put_contents($cnfFile, sprintf(
             "[client]\nuser=%s\npassword=%s\nhost=%s\nport=%s\n",
-            $dbUser,
-            $dbPass,
-            $dbHost,
-            $dbPort
+            $escapeIni($dbUser),
+            $escapeIni($dbPass),
+            $escapeIni($dbHost),
+            $escapeIni($dbPort)
         ));
         chmod($cnfFile, 0600);
 
         return $cnfFile;
     }
 
+    protected function mysqlSslFlag(string $binary): string
+    {
+        $helpOutput = [];
+        exec(escapeshellarg($binary).' --help 2>&1', $helpOutput);
+        $help = implode("\n", $helpOutput);
+
+        if (str_contains($help, '--skip-ssl')) {
+            return '--skip-ssl';
+        }
+        if (str_contains($help, '--ssl-mode')) {
+            return '--ssl-mode=DISABLED';
+        }
+
+        return '';
+    }
+
     protected function getDbConfig(): array
     {
         return [
-            'host' => env('DB_HOST', '127.0.0.1'),
-            'port' => env('DB_PORT', '3306'),
-            'user' => env('DB_USERNAME', 'root'),
-            'pass' => env('DB_PASSWORD', ''),
-            'name' => env('DB_DATABASE', 'master_data'),
+            'host' => (string) config('database.connections.mysql.host', '127.0.0.1'),
+            'port' => (string) config('database.connections.mysql.port', '3306'),
+            'user' => (string) config('database.connections.mysql.username', 'root'),
+            'pass' => (string) config('database.connections.mysql.password', ''),
+            'name' => (string) config('database.connections.mysql.database', 'master_data'),
         ];
     }
 
@@ -46,18 +63,21 @@ class BackupService
     {
         $db = $this->getDbConfig();
         $cnfFile = $this->createMySqlCnf($db['host'], $db['port'], $db['user'], $db['pass']);
+        $sslFlag = $this->mysqlSslFlag('mysqldump');
 
         try {
-            $cmd = sprintf(
-                'mysqldump --defaults-extra-file=%s --no-tablespaces %s | gzip > %s',
+            $pipeline = trim(sprintf(
+                'mysqldump --defaults-extra-file=%s %s --single-transaction --no-tablespaces %s | gzip > %s',
                 escapeshellarg($cnfFile),
+                $sslFlag,
                 escapeshellarg($db['name']),
                 escapeshellarg($backupPath)
-            );
+            ));
+            $cmd = 'bash -o pipefail -c '.escapeshellarg($pipeline);
 
             exec($cmd, $output, $returnVar);
 
-            if ($returnVar !== 0) {
+            if ($returnVar !== 0 || ! file_exists($backupPath) || filesize($backupPath) <= 100) {
                 if (file_exists($backupPath)) {
                     unlink($backupPath);
                 }
@@ -74,14 +94,17 @@ class BackupService
     {
         $db = $this->getDbConfig();
         $cnfFile = $this->createMySqlCnf($db['host'], $db['port'], $db['user'], $db['pass']);
+        $sslFlag = $this->mysqlSslFlag('mysql');
 
         try {
-            $cmd = sprintf(
-                'gunzip -c %s | mysql --defaults-extra-file=%s %s',
+            $pipeline = trim(sprintf(
+                'gunzip -c %s | mysql --defaults-extra-file=%s %s %s',
                 escapeshellarg($sqlGzPath),
                 escapeshellarg($cnfFile),
+                $sslFlag,
                 escapeshellarg($db['name'])
-            );
+            ));
+            $cmd = 'bash -o pipefail -c '.escapeshellarg($pipeline);
 
             exec($cmd, $output, $returnVar);
 

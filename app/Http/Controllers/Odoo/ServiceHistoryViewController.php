@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\MasterVehicle;
 use App\Models\ServiceHistory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 class ServiceHistoryViewController extends Controller
@@ -59,11 +60,17 @@ class ServiceHistoryViewController extends Controller
             $histories = $query->get();
         }
 
+        $exportToken = bin2hex(random_bytes(32));
+        Cache::put("odoo_history_token:{$exportToken}", [
+            'chassis' => $chassis,
+        ], now()->addMinutes(60));
+
         return view('odoo.service-history', [
             'chassis' => $chassis,
             'vehicle' => $vehicle,
             'histories' => $histories,
             'search' => $request->input('search', ''),
+            'exportToken' => $exportToken,
         ]);
     }
 
@@ -72,7 +79,16 @@ class ServiceHistoryViewController extends Controller
      */
     public function export(Request $request)
     {
-        $chassis = strtoupper(trim($request->input('chassis', '')));
+        $validated = $request->validate([
+            'export_token' => 'required|string',
+        ]);
+
+        $context = Cache::get("odoo_history_token:{$validated['export_token']}");
+        if (! is_array($context) || empty($context['chassis'])) {
+            abort(403, 'Session expired or invalid. Please reopen from Odoo.');
+        }
+
+        $chassis = strtoupper(trim((string) $context['chassis']));
 
         $vehicle = MasterVehicle::where('chassis_no', $chassis)->first();
         if (! $vehicle) {

@@ -3,7 +3,7 @@ FROM php:8.4-fpm
 ENV TZ=UTC
 
 # Install system dependencies
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     curl \
     libpng-dev \
@@ -13,13 +13,18 @@ RUN apt-get update && apt-get install -y \
     zip \
     unzip \
     nodejs \
-    npm
-
-# Clear cache
-RUN apt-get clean && rm -rf /var/lib/apt/lists/*
+    npm \
+    default-mysql-client \
+    python3 \
+    python3-venv \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
 # Install PHP extensions
-RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip
+RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip opcache
+
+# Copy custom PHP configuration (OPcache, memory/upload limits, expose_php=Off)
+COPY docker/php/custom.ini /usr/local/etc/php/conf.d/99-custom.ini
 
 # Get latest Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
@@ -45,6 +50,11 @@ RUN npm install && npm run build
 
 # Create backup of public folder for volume sync
 RUN cp -rp public /opt/public_backup
+
+# Install Python dependencies in an isolated virtualenv (PEP 668 safe)
+RUN python3 -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir pandas openpyxl xlrd mysql-connector-python dbfread tqdm
+ENV PATH="/opt/venv/bin:$PATH"
 
 EXPOSE 9000
 CMD ["php-fpm"]

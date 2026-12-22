@@ -132,6 +132,7 @@
         
         <form method="POST" action="{{ route('odoo.service-history.export') }}">
             @csrf
+            <input type="hidden" name="export_token" value="{{ $exportToken }}">
             <input type="hidden" name="chassis" value="{{ $chassis }}">
             <input type="hidden" name="search" :value="search">
             <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm transition-all flex items-center gap-2 shadow-sm">
@@ -341,9 +342,18 @@ function serviceHistoryViewer(initialData) {
         },
 
         highlightText(text) {
-            if (!this.search || !text) return text;
-            const regex = new RegExp(`(${this.search})`, 'gi');
-            return text.replace(regex, '<span class="highlight-match">$1</span>');
+            if (!text) return '';
+            const escapeHtml = (str) => String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+            const escaped = escapeHtml(text);
+            if (!this.search) return escaped;
+            const safeTerm = escapeHtml(this.search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const regex = new RegExp(`(${safeTerm})`, 'gi');
+            return escaped.replace(regex, '<span class="highlight-match">$1</span>');
         }
     };
 }

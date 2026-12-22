@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\LabourCode;
 use App\Models\MasterVehicle;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -43,6 +44,15 @@ class LabourSelectController extends Controller
                 ->first();
         }
 
+        $launchToken = bin2hex(random_bytes(32));
+        Cache::put("odoo_labour_token:{$launchToken}", [
+            'job_order_id' => $request->input('job_order_id', ''),
+            'job_number' => $request->input('job_number', ''),
+            'chassis' => $chassis,
+            'callback_url' => $request->input('callback_url', ''),
+            'customer_name' => $request->input('customer_name', ''),
+        ], now()->addMinutes(30));
+
         return view('odoo.select-labour', [
             'codes' => $grouped,
             'allCodes' => $codes,
@@ -53,6 +63,7 @@ class LabourSelectController extends Controller
             'jobOrderId' => $request->input('job_order_id', ''),
             'callbackUrl' => $request->input('callback_url', ''),
             'customerName' => $request->input('customer_name', ''),
+            'launchToken' => $launchToken,
         ]);
     }
 
@@ -62,27 +73,47 @@ class LabourSelectController extends Controller
     public function submit(Request $request)
     {
         $validated = $request->validate([
-            'job_order_id' => 'required',
-            'job_number' => 'nullable|string',
-            'callback_url' => 'required|url',
+            'launch_token' => 'required|string',
             'selected_codes' => 'required|array|min:1',
             'selected_codes.*' => 'integer|exists:labour_codes,id',
         ]);
 
-        // Validate callback URL domain against allowlist
-        $callbackHost = parse_url($validated['callback_url'], PHP_URL_HOST);
+        $tokenKey = "odoo_labour_token:{$validated['launch_token']}";
+        $context = Cache::get($tokenKey);
+
+        if (! is_array($context) || empty($context['job_order_id']) || empty($context['callback_url'])) {
+            abort(403, 'Session expired or invalid. Please reopen from Odoo.');
+        }
+
+        $jobOrderId = (string) $context['job_order_id'];
+        $callbackUrl = (string) $context['callback_url'];
+
+        // Validate callback URL domain against allowlist (fail closed)
+        $callbackHost = parse_url($callbackUrl, PHP_URL_HOST);
         $allowedHosts = config('services.odoo.allowed_callback_hosts', []);
 
-        if (! empty($allowedHosts) && ! in_array($callbackHost, $allowedHosts, true)) {
-            $debugInfo = "Blocked Host: '$callbackHost'. Allowed: [" . implode(', ', $allowedHosts) . "]";
-            abort(403, "Callback URL domain is not in the allowlist. ($debugInfo)");
+        if (empty($allowedHosts) || ! in_array($callbackHost, $allowedHosts, true)) {
+            Log::channel('security')->warning('Odoo labour callback blocked by host allowlist', [
+                'callback_host' => $callbackHost,
+                'allowed_hosts' => $allowedHosts,
+                'job_order_id' => $jobOrderId,
+                'ip' => $request->ip(),
+            ]);
+            abort(403, 'Callback URL domain is not in the allowlist.');
+        }
+
+        // Verify webhook secret is configured
+        $webhookSecret = (string) config('services.odoo.webhook_secret', '');
+        if ($webhookSecret === '') {
+            Log::channel('security')->error('Odoo integration: webhook_secret not configured');
+            abort(503, 'Odoo webhook secret is not configured.');
         }
 
         // Fetch the selected labour codes
         $codes = LabourCode::whereIn('id', $validated['selected_codes'])->get();
 
         $payload = [
-            'job_order_id' => $validated['job_order_id'],
+            'job_order_id' => $jobOrderId,
             'source' => 'rts_labour_app',
             'timestamp' => now()->toIso8601String(),
             'labours' => $codes->map(fn ($c) => [
@@ -96,7 +127,6 @@ class LabourSelectController extends Controller
         ];
 
         // Sign the payload with webhook secret
-        $webhookSecret = config('services.odoo.webhook_secret');
         $payloadJson = json_encode($payload);
         $signature = hash_hmac('sha256', $payloadJson, $webhookSecret);
 
@@ -107,9 +137,11 @@ class LabourSelectController extends Controller
                 'Content-Type' => 'application/json',
                 'Accept' => 'application/json',
             ])->timeout(15)->withBody($payloadJson, 'application/json')
-                ->post($validated['callback_url']);
+                ->post($callbackUrl);
 
             if ($response->successful()) {
+                Cache::forget($tokenKey);
+                $escapedJobOrderId = e($jobOrderId);
                 $html = <<<HTML
 <!DOCTYPE html>
 <html lang="en">
@@ -145,7 +177,7 @@ class LabourSelectController extends Controller
         
         <h1 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">Export Successful!</h1>
         <p class="text-slate-600 dark:text-slate-400 mb-8 text-sm">
-            Labour selection for Job Order <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">{$validated['job_order_id']}</span> has been sent back to Odoo.
+            Labour selection for Job Order <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">{$escapedJobOrderId}</span> has been sent back to Odoo.
         </p>
 
         <div class="space-y-3">
@@ -170,7 +202,7 @@ HTML;
             Log::error('Odoo labour callback failed', [
                 'status' => $response->status(),
                 'body' => $response->body(),
-                'job_order_id' => $validated['job_order_id'],
+                'job_order_id' => $jobOrderId,
             ]);
 
             return back()
@@ -180,7 +212,7 @@ HTML;
         } catch (\Exception $e) {
             Log::error('Odoo labour callback exception', [
                 'error' => $e->getMessage(),
-                'job_order_id' => $validated['job_order_id'],
+                'job_order_id' => $jobOrderId,
             ]);
 
             return back()

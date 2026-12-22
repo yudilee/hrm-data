@@ -1,17 +1,21 @@
 services:
   app:
     restart: unless-stopped
+    image: hrm-data-app:latest
     build:
       context: .
       dockerfile: Dockerfile
-    command: sh -c "cp -rp /opt/public_backup/* /var/www/html/public/ && php artisan config:cache && php artisan route:cache && php artisan view:cache && php artisan migrate --force && php-fpm"
+    command: sh -c "cp -rp /opt/public_backup/* /var/www/html/public/ && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache && su -s /bin/sh www-data -c 'php artisan config:cache && php artisan route:cache && php artisan view:cache && php artisan migrate --force' && exec php-fpm"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     environment:
       - APP_NAME="Master Data Hub"
       - APP_ENV=production
       - APP_DEBUG=false
-      - APP_URL=http://localhost:8085
+      - APP_URL=${APP_URL:-https://hrm-data.hartonomotor-group.com}
+      - SESSION_SECURE_COOKIE=${SESSION_SECURE_COOKIE:-true}
+      - TRUSTED_PROXIES=${TRUSTED_PROXIES:-127.0.0.1,192.168.99.12}
       - DB_CONNECTION=mysql
       - DB_HOST=db
       - DB_PORT=3306
@@ -34,6 +38,82 @@ services:
     networks:
       - hrm-network
 
+  queue:
+    restart: unless-stopped
+    image: hrm-data-app:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: sh -c "chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache && exec su -s /bin/sh www-data -c 'php artisan queue:work --sleep=3 --tries=3 --timeout=600 --max-time=3600'"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - APP_NAME="Master Data Hub"
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - APP_URL=${APP_URL:-https://hrm-data.hartonomotor-group.com}
+      - SESSION_SECURE_COOKIE=${SESSION_SECURE_COOKIE:-true}
+      - TRUSTED_PROXIES=${TRUSTED_PROXIES:-127.0.0.1,192.168.99.12}
+      - DB_CONNECTION=mysql
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_DATABASE=${DB_DATABASE:-hrm_data}
+      - SESSION_DRIVER=database
+      - QUEUE_CONNECTION=database
+      - CACHE_STORE=database
+      - APP_KEY=${APP_KEY}
+      - DB_USERNAME=${DB_USERNAME:-root}
+      - DB_PASSWORD=${DB_PASSWORD:-}
+      - ODOO_SHARED_SECRET=${ODOO_SHARED_SECRET}
+      - ODOO_WEBHOOK_SECRET=${ODOO_WEBHOOK_SECRET}
+      - ODOO_ALLOWED_CALLBACK_HOSTS=${ODOO_ALLOWED_CALLBACK_HOSTS}
+      - ODOO_URL_EXPIRY_SECONDS=${ODOO_URL_EXPIRY_SECONDS:-300}
+      - ODOO_SKEW_TOLERANCE_SECONDS=${ODOO_SKEW_TOLERANCE_SECONDS:-30}
+      - TZ=UTC
+    volumes:
+      - storage-data:/var/www/html/storage
+    networks:
+      - hrm-network
+
+  scheduler:
+    restart: unless-stopped
+    image: hrm-data-app:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: sh -c "chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache && exec su -s /bin/sh www-data -c 'php artisan schedule:work'"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - APP_NAME="Master Data Hub"
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - APP_URL=${APP_URL:-https://hrm-data.hartonomotor-group.com}
+      - SESSION_SECURE_COOKIE=${SESSION_SECURE_COOKIE:-true}
+      - TRUSTED_PROXIES=${TRUSTED_PROXIES:-127.0.0.1,192.168.99.12}
+      - DB_CONNECTION=mysql
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_DATABASE=${DB_DATABASE:-hrm_data}
+      - SESSION_DRIVER=database
+      - QUEUE_CONNECTION=database
+      - CACHE_STORE=database
+      - APP_KEY=${APP_KEY}
+      - DB_USERNAME=${DB_USERNAME:-root}
+      - DB_PASSWORD=${DB_PASSWORD:-}
+      - ODOO_SHARED_SECRET=${ODOO_SHARED_SECRET}
+      - ODOO_WEBHOOK_SECRET=${ODOO_WEBHOOK_SECRET}
+      - ODOO_ALLOWED_CALLBACK_HOSTS=${ODOO_ALLOWED_CALLBACK_HOSTS}
+      - ODOO_URL_EXPIRY_SECONDS=${ODOO_URL_EXPIRY_SECONDS:-300}
+      - ODOO_SKEW_TOLERANCE_SECONDS=${ODOO_SKEW_TOLERANCE_SECONDS:-30}
+      - TZ=UTC
+    volumes:
+      - storage-data:/var/www/html/storage
+    networks:
+      - hrm-network
+
   nginx:
     restart: unless-stopped
     build:
@@ -52,13 +132,18 @@ services:
     restart: unless-stopped
     image: mysql:8.0
     ports:
-      - "3311:3306"
+      - "127.0.0.1:3311:3306"
     environment:
       MYSQL_DATABASE: ${DB_DATABASE:-hrm_data}
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-${DB_PASSWORD:-}}
       MYSQL_USER: ${DB_USERNAME:-root}
       MYSQL_PASSWORD: ${DB_PASSWORD:-}
-      MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
     volumes:
       - db_data:/var/lib/mysql
     networks:

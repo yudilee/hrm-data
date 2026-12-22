@@ -10,24 +10,26 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // FULLTEXT indexes for search queries
-        Schema::table('master_customers', function (Blueprint $table) {
-            if (! $this->indexExists('master_customers', 'master_customers_ft_search')) {
-                $table->fullText(['name', 'email', 'telp_1', 'company_name'], 'master_customers_ft_search');
-            }
-        });
+        // FULLTEXT indexes for search queries (not supported on SQLite)
+        if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+            Schema::table('master_customers', function (Blueprint $table) {
+                if (! $this->indexExists('master_customers', 'master_customers_ft_search')) {
+                    $table->fullText(['name', 'email', 'telp_1', 'company_name'], 'master_customers_ft_search');
+                }
+            });
 
-        Schema::table('master_vehicles', function (Blueprint $table) {
-            if (! $this->indexExists('master_vehicles', 'master_vehicles_ft_search')) {
-                $table->fullText(['registration_no', 'chassis_no', 'description'], 'master_vehicles_ft_search');
-            }
-        });
+            Schema::table('master_vehicles', function (Blueprint $table) {
+                if (! $this->indexExists('master_vehicles', 'master_vehicles_ft_search')) {
+                    $table->fullText(['registration_no', 'chassis_no', 'description'], 'master_vehicles_ft_search');
+                }
+            });
 
-        Schema::table('service_histories', function (Blueprint $table) {
-            if (! $this->indexExists('service_histories', 'service_histories_ft_search')) {
-                $table->fullText(['CINVN', 'CHASN', 'CNPOL'], 'service_histories_ft_search');
-            }
-        });
+            Schema::table('service_histories', function (Blueprint $table) {
+                if (! $this->indexExists('service_histories', 'service_histories_ft_search')) {
+                    $table->fullText(['CINVN', 'CHASN', 'CNPOL'], 'service_histories_ft_search');
+                }
+            });
+        }
 
         // Composite indexes for common query patterns
         Schema::table('service_histories', function (Blueprint $table) {
@@ -85,19 +87,27 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('master_customers', function (Blueprint $table) {
-            $table->dropFullText('master_customers_ft_search');
+        $isSqlite = Schema::getConnection()->getDriverName() === 'sqlite';
+
+        Schema::table('master_customers', function (Blueprint $table) use ($isSqlite) {
+            if (! $isSqlite) {
+                $table->dropFullText('master_customers_ft_search');
+            }
             $table->dropIndexIfExists(['source']);
         });
 
-        Schema::table('master_vehicles', function (Blueprint $table) {
-            $table->dropFullText('master_vehicles_ft_search');
+        Schema::table('master_vehicles', function (Blueprint $table) use ($isSqlite) {
+            if (! $isSqlite) {
+                $table->dropFullText('master_vehicles_ft_search');
+            }
             $table->dropIndexIfExists(['primary_customer_id', 'last_service_date']);
             $table->dropIndexIfExists(['true_franchise']);
         });
 
-        Schema::table('service_histories', function (Blueprint $table) {
-            $table->dropFullText('service_histories_ft_search');
+        Schema::table('service_histories', function (Blueprint $table) use ($isSqlite) {
+            if (! $isSqlite) {
+                $table->dropFullText('service_histories_ft_search');
+            }
             $table->dropIndexIfExists(['vehicle_id', 'DINVN']);
             $table->dropIndexIfExists(['customer_id', 'DINVN']);
             $table->dropIndexIfExists(['CHASN', 'source']);

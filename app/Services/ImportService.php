@@ -129,7 +129,7 @@ class ImportService
 
     public function getSourceCodeFromFilename(string $filename): string
     {
-        preg_match('/(?:APR|MAR|FEB|JAN|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\d+\s+(.+?)\(H04\)/i', basename($filename), $m);
+        preg_match('/(?:JAN|FEB|MAR|MRT|APR|MAY|MEI|JUNI|JUN|JULI|JUL|AUG|AGU|AGT|SEPT|SEP|OCT|OKT|NOV|DEC|DES)\s*\d+\s+(.+?)\(H04\)/i', basename($filename), $m);
         $source = isset($m[1]) ? 'HRM'.strtoupper(trim($m[1])) : 'IMPORT';
         $source = str_replace(' ', '', $source);
 

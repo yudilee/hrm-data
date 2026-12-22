@@ -18,7 +18,6 @@ class LabourCodeController extends Controller
      *  - search:     string — code or description
      *  - chassis:    string — filter by vehicle chassis (first 6 chars used as prefix)
      *  - prefix:     string — filter by exact model prefix
-     *  - franchise:  string — filter by franchise
      *  - group_code: array|int — filter by group codes (e.g. [26, 27])
      *  - per_page:   int — max 200, default 50
      */
@@ -52,10 +51,6 @@ class LabourCodeController extends Controller
                 ->where('code', 'like', "%$s%")
                 ->orWhere('description', 'like', "%$s%")
             );
-        }
-
-        if ($request->filled('franchise')) {
-            $query->where('franchise', $request->franchise);
         }
 
         $perPage = min((int) $request->get('per_page', 50), 200);

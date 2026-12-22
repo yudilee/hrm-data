@@ -15,6 +15,7 @@ use App\Http\Controllers\MasterCustomerController;
 use App\Http\Controllers\MasterVehicleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 
 // ──────────────────────────────────────────────────────────────
@@ -26,8 +27,9 @@ Route::get('/health/full', function () {
     try {
         DB::connection()->getPdo();
         $dbStatus = 'connected';
-    } catch (Exception $e) {
-        $dbStatus = 'error: '.$e->getMessage();
+    } catch (\Throwable $e) {
+        Log::error('Health check DB failure', ['error' => $e->getMessage()]);
+        $dbStatus = app()->isProduction() ? 'error' : 'error: '.$e->getMessage();
     }
 
     return response()->json([

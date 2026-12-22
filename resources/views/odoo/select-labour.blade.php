@@ -77,6 +77,7 @@
     {{-- Selection Form --}}
     <form method="POST" action="{{ route('odoo.labour-select.submit') }}" @submit="submitting = true">
         @csrf
+        <input type="hidden" name="launch_token" value="{{ $launchToken }}">
         <input type="hidden" name="job_order_id" value="{{ $jobOrderId }}">
         <input type="hidden" name="job_number" value="{{ $jobNumber }}">
         <input type="hidden" name="chassis" value="{{ $chassis }}">
