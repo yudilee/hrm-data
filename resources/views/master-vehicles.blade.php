@@ -3,12 +3,7 @@
 @section('title', 'Master Vehicles - RTS Master Data System')
 
 @section('breadcrumb')
-<li class="inline-flex items-center">
-    <svg class="w-3 h-3 text-gray-400 mx-1" fill="currentColor" viewBox="0 0 20 20">
-        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
-    </svg>
-    <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2">Master Vehicles</span>
-</li>
+<x-ui.breadcrumb :items="[['label' => 'Master Vehicles']]" />
 @endsection
 
 @section('content')
@@ -83,7 +78,7 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100 dark:divide-slate-700">
                     @forelse($vehicles as $vehicle)
-                    <tr class="hover:bg-indigo-50/30 dark:hover:bg-indigo-900/10 transition-colors group">
+                    <tr class="hover:bg-indigo-50/30 dark:hover:bg-indigo-900/10 transition-colors group table-row-hover border-l-2 border-transparent">
                         <td class="px-8 py-4">
                             <div class="flex flex-col">
                                 <span class="font-bold text-gray-900 dark:text-white">{{ $vehicle->registration_no ?: '-' }}</span>
@@ -134,16 +129,11 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" class="px-8 py-20 text-center">
-                            <div class="flex flex-col items-center">
-                                <div class="w-16 h-16 bg-gray-50 dark:bg-slate-900 rounded-full flex items-center justify-center mb-4">
-                                    <svg class="w-8 h-8 text-gray-300 dark:text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                                    </svg>
-                                </div>
-                                <h3 class="text-lg font-bold text-gray-900 dark:text-white">No vehicles found</h3>
-                                <p class="text-gray-500 dark:text-slate-400 mt-1">Try adjusting your search filters.</p>
-                            </div>
+                        <td colspan="5" class="px-8 py-12">
+                            <x-ui.empty-state 
+                                title="No vehicles found" 
+                                message="Try adjusting your search filters to find what you are looking for."
+                            />
                         </td>
                     </tr>
                     @endforelse
@@ -176,7 +166,7 @@
              x-transition:leave-end="opacity-0 translate-y-4 scale-95">
 
             <!-- Header -->
-            <div class="bg-indigo-600 px-8 py-6 text-white pb-10">
+            <div class="bg-indigo-600 px-6 sm:px-8 py-6 text-white pb-10">
                 <div class="flex items-start justify-between">
                     <div>
                         <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-200 bg-indigo-500/50 px-2 py-0.5 rounded-full" x-text="customerModal?.source === 'vehicle_import' ? 'Legacy System' : 'Standard Master'"></span>
@@ -192,7 +182,7 @@
             </div>
 
             <!-- Body -->
-            <div class="px-8 -mt-6">
+            <div class="px-6 sm:px-8 -mt-6">
                 <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm ring-1 ring-gray-100 dark:ring-slate-700 p-6 space-y-6">
                     <div class="grid grid-cols-2 gap-4">
                         <div x-show="customerModal?.company">
@@ -224,7 +214,7 @@
             </div>
 
             <!-- Footer -->
-            <div class="px-8 py-6 flex items-center justify-between">
+            <div class="px-6 sm:px-8 py-6 flex items-center justify-between">
                 <a :href="'/master-customers/' + customerModal?.id" class="text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors">
                     Full Profile &rarr;
                 </a>

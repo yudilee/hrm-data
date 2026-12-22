@@ -4,26 +4,17 @@
 
 @section('breadcrumb')
 @if($vehicle->customer)
-<li class="inline-flex items-center">
-    <svg class="w-3 h-3 text-gray-400 mx-1" fill="currentColor" viewBox="0 0 20 20">
-        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
-    </svg>
-    <a href="{{ route('master-customers.show', $vehicle->customer->id) }}" class="ml-1 text-sm font-medium text-gray-700 hover:text-indigo-600 md:ml-2">{{ $vehicle->customer->name ?: 'Customer Profile' }}</a>
-</li>
+<x-ui.breadcrumb :items="[
+    ['label' => 'Master Customers', 'url' => route('master-customers.index')],
+    ['label' => $vehicle->customer->name ?: 'Customer Profile', 'url' => route('master-customers.show', $vehicle->customer->id)],
+    ['label' => 'Vehicle Detail']
+]" />
 @else
-<li class="inline-flex items-center">
-    <svg class="w-3 h-3 text-gray-400 mx-1" fill="currentColor" viewBox="0 0 20 20">
-        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
-    </svg>
-    <a href="{{ route('master-vehicles.index') }}" class="ml-1 text-sm font-medium text-gray-700 hover:text-indigo-600 md:ml-2">Master Vehicles</a>
-</li>
+<x-ui.breadcrumb :items="[
+    ['label' => 'Master Vehicles', 'url' => route('master-vehicles.index')],
+    ['label' => 'Vehicle Detail']
+]" />
 @endif
-<li class="inline-flex items-center">
-    <svg class="w-3 h-3 text-gray-400 mx-1" fill="currentColor" viewBox="0 0 20 20">
-        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
-    </svg>
-    <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2">Vehicle Detail</span>
-</li>
 @endsection
 
 @section('content')
@@ -33,6 +24,10 @@
         <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div class="space-y-4">
                 <div class="flex items-center gap-4">
+                    <a href="{{ $vehicle->customer ? route('master-customers.show', $vehicle->customer->id) : route('master-vehicles.index') }}" class="inline-flex items-center text-xs font-semibold text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors mr-2">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                        Back
+                    </a>
                     <span class="inline-flex items-center rounded-xl bg-indigo-50 dark:bg-indigo-900/30 px-3 py-1 text-xs font-bold text-indigo-700 dark:text-indigo-400 ring-1 ring-inset ring-indigo-600/20 dark:ring-indigo-500/30 uppercase tracking-widest">
                         Vehicle Profile
                     </span>

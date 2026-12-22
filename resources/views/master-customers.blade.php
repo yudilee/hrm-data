@@ -3,12 +3,7 @@
 @section('title', 'Master Customers - Dealership MasterData Hub Data System')
 
 @section('breadcrumb')
-<li class="inline-flex items-center">
-    <svg class="w-3 h-3 text-gray-400 mx-1" fill="currentColor" viewBox="0 0 20 20">
-        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
-    </svg>
-    <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2">Master Customers</span>
-</li>
+<x-ui.breadcrumb :items="[['label' => 'Master Customers']]" />
 @endsection
 
 @section('content')
@@ -407,7 +402,7 @@
                             $isWa   = strlen($waNum) >= 10;
                             $src    = $customer->source;
                         @endphp
-                        <tr class="hover:bg-indigo-50/30 dark:hover:bg-indigo-900/10 cursor-pointer transition-colors group"
+                        <tr class="hover:bg-indigo-50/30 dark:hover:bg-indigo-900/10 cursor-pointer transition-colors group table-row-hover border-l-2 border-transparent"
                             :class="selected && selected.id == {{ $customer->id }} ? 'bg-indigo-50/50 dark:bg-indigo-900/20' : ''"
                             data-customer="{{ json_encode([
                                 'id'              => $customer->id,
@@ -537,14 +532,11 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="10" class="px-8 py-20 text-center">
-                                <div class="flex flex-col items-center gap-3">
-                                    <div class="w-14 h-14 bg-gray-50 dark:bg-slate-900 rounded-full flex items-center justify-center">
-                                        <svg class="w-7 h-7 text-gray-300 dark:text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0"/></svg>
-                                    </div>
-                                    <p class="text-gray-500 dark:text-slate-400 font-medium">No customers found</p>
-                                    <p class="text-sm text-gray-400 dark:text-slate-500">Try adjusting your filters.</p>
-                                </div>
+                            <td colspan="11" class="px-8 py-12">
+                                <x-ui.empty-state 
+                                    title="No customers found" 
+                                    message="Try adjusting your filters or search terms."
+                                />
                             </td>
                         </tr>
                         @endforelse

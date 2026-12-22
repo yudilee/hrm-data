@@ -215,11 +215,11 @@ class ValidateDataCommand extends Command
             '))
             ->first();
 
-        $this->summary[] = ['Total Customers',               number_format($dist->total)];
-        $this->summary[] = ['Quality Score = 0 (empty)',     number_format($dist->score_0)];
-        $this->summary[] = ['Quality Score 1–20 (very low)', number_format($dist->score_low)];
-        $this->summary[] = ['Quality Score 21–60 (medium)',  number_format($dist->score_mid)];
-        $this->summary[] = ['Quality Score > 60 (good)',     number_format($dist->score_high)];
+        $this->summary[] = ['Total Customers',               number_format((int) $dist->total)];
+        $this->summary[] = ['Quality Score = 0 (empty)',     number_format((int) $dist->score_0)];
+        $this->summary[] = ['Quality Score 1–20 (very low)', number_format((int) $dist->score_low)];
+        $this->summary[] = ['Quality Score 21–60 (medium)',  number_format((int) $dist->score_mid)];
+        $this->summary[] = ['Quality Score > 60 (good)',     number_format((int) $dist->score_high)];
     }
 
     private function checkOrphanGhostVehicles(): void

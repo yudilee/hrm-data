@@ -165,10 +165,9 @@ def main():
     cursor.close()
     conn.close()
 
-except Exception as e:
-    conn.rollback()
-    print(f"Error during import, rolling back: {e}")
-    raise
-
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except Exception as e:
+        print(f"Error during import: {e}")
+        raise

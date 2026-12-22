@@ -128,3 +128,89 @@
         scrollbar-color: var(--color-slate-700) transparent;
     }
 }
+
+/* Page fade-in-up transition */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in-up {
+    animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Top Progress Bar loading indicator */
+.loading-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-indigo-500) 0%, var(--color-emerald-500) 50%, var(--color-indigo-500) 100%);
+    background-size: 200% auto;
+    z-index: 9999;
+    animation: progress-slide 1.5s infinite linear;
+    transition: opacity 0.3s ease-in-out;
+}
+
+@keyframes progress-slide {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+}
+
+/* Scroll behavior smooth */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Premium Card hover lifts */
+.hover-lift {
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 20px -8px rgba(99, 102, 241, 0.15);
+}
+
+/* Premium Table row hovers */
+.table-row-hover {
+    transition: background-color 0.15s ease, border-left-color 0.15s ease;
+}
+.table-row-hover:hover {
+    border-left-color: var(--color-indigo-500);
+}
+
+/* Staggered load animation for sidebar */
+.sidebar-stagger-item {
+    opacity: 0;
+    transform: translateX(-10px);
+    animation: sidebarItemSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes sidebarItemSlide {
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Button Active Scaling click feedback */
+button:active, 
+.btn-press:active,
+a.btn-press:active {
+    transform: scale(0.97);
+    transition: transform 0.1s ease;
+}
+
+/* Focus Visible Styling for accessible navigation */
+*:focus-visible {
+    outline: 2px solid var(--color-indigo-500);
+    outline-offset: 2px;
+}
+

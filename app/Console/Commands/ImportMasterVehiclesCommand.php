@@ -15,7 +15,7 @@ use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class ImportMasterVehiclesCommand extends Command
 {
-    protected $signature = 'import:master-vehicles {path=/home/yudi/dev/rts_code/lvs}';
+    protected $signature = 'import:master-vehicles {path=/var/www/data-lvs}';
 
     protected $description = 'Import and merge master vehicle data from LVS files, mapping to global customer IDs';
 

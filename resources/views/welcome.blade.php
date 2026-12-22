@@ -41,7 +41,7 @@
 
     <!-- Stats Grid -->
     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="rounded-xl bg-white dark:bg-slate-800 p-6 shadow-sm ring-1 ring-gray-100 dark:ring-slate-700 transition-all hover:shadow-md">
+        <div class="rounded-xl bg-white dark:bg-slate-800 p-6 shadow-sm ring-1 ring-gray-100 dark:ring-slate-700 transition-all hover:shadow-md hover-lift">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-gray-500 dark:text-slate-400 uppercase">Total Vehicles</p>
@@ -56,7 +56,7 @@
             </div>
         </div>
 
-        <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-100 transition-all hover:shadow-md">
+        <div class="rounded-xl bg-white dark:bg-slate-800 p-6 shadow-sm ring-1 ring-gray-100 dark:ring-slate-700 transition-all hover:shadow-md hover-lift">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-gray-500 dark:text-slate-400 uppercase">Active Customers</p>
@@ -70,7 +70,7 @@
             </div>
         </div>
 
-        <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-100 transition-all hover:shadow-md">
+        <div class="rounded-xl bg-white dark:bg-slate-800 p-6 shadow-sm ring-1 ring-gray-100 dark:ring-slate-700 transition-all hover:shadow-md hover-lift">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-gray-500 dark:text-slate-400 uppercase">Labour Ops</p>
@@ -84,7 +84,7 @@
             </div>
         </div>
 
-        <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-100 transition-all hover:shadow-md">
+        <div class="rounded-xl bg-white dark:bg-slate-800 p-6 shadow-sm ring-1 ring-gray-100 dark:ring-slate-700 transition-all hover:shadow-md hover-lift">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-gray-500 dark:text-slate-400 uppercase">System Status</p>

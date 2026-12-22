@@ -22,7 +22,7 @@
     <!-- Stats Grid -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         @foreach(['Master Customers' => $stats['customers'], 'Master Vehicles' => $stats['vehicles'], 'Service History' => $stats['service_history']] as $label => $data)
-        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden hover-lift">
             <div class="p-5 border-b border-slate-100 dark:border-slate-700/50 flex justify-between items-center bg-slate-50/50 dark:bg-slate-800/50">
                 <h3 class="font-semibold text-slate-800 dark:text-slate-200">{{ $label }}</h3>
                 <span class="text-xs font-semibold text-slate-500 bg-white dark:bg-slate-900 px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700">{{ number_format($data['total']) }} Total</span>
