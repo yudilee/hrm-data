@@ -407,9 +407,19 @@ class SupersessionService
      */
     private function classifyInterchangeability(?string $code, ?string $description): string
     {
-        $d = strtoupper((string) $description);
         $c = strtoupper(trim((string) $code));
 
+        // Exact DCVI master C-code mapping (verified against DCVI Supersede Master v1.0).
+        if (str_starts_with($c, 'C')) {
+            return match ($c) {
+                'C21' => 'two_way',
+                'C22', 'C23', 'C24', 'C26', 'C27', 'C28', 'C34' => 'one_way_forward',
+                'C00' => 'unknown',
+                default => 'non_interchangeable',
+            };
+        }
+
+        $d = strtoupper((string) $description);
         if ($d !== '') {
             if (str_contains($d, 'NOT INTERCHANGE') || str_contains($d, 'NON-INTERCHANGE') || str_contains($d, 'KIT') || str_contains($d, 'NO LONGER')) {
                 return 'non_interchangeable';
