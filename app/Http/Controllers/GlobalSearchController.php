@@ -31,7 +31,7 @@ class GlobalSearchController extends Controller
                 ->orWhere('telp_1', 'like', "%{$query}%")
                 ->orWhere('telp_2', 'like', "%{$query}%");
         })
-            ->select('id', 'name', 'email', 'telp_1')
+            ->select('id', 'name', 'company_name', 'email', 'telp_1')
             ->take(5)
             ->get();
 
@@ -47,7 +47,7 @@ class GlobalSearchController extends Controller
 
         // Search Histories
         $histories = ServiceHistory::where('CINVN', 'like', "%{$query}%")
-            ->select('id', 'CINVN', 'vehicle_id', 'DRECV')
+            ->select('id', 'CINVN', 'CHASN', 'vehicle_id', 'DRECV', 'DINVN')
             ->with(['vehicle' => function ($q) {
                 $q->select('id', 'registration_no');
             }])

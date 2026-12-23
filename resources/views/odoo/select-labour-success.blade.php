@@ -25,7 +25,7 @@
                 @foreach($codes as $code)
                 <div class="flex items-center justify-between py-1.5">
                     <div class="flex items-center gap-2">
-                        <span class="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-2 py-0.5 rounded">{{ $code->code }}</span>
+                        <span class="text-xs font-mono font-bold text-[#00757C] dark:text-[#4DD8E0] bg-[#E6F6F7] dark:bg-[#00A1AA]/30 px-2 py-0.5 rounded">{{ $code->code }}</span>
                         <span class="text-sm text-slate-700 dark:text-slate-300">{{ $code->description }}</span>
                     </div>
                     @if($code->time_hours)

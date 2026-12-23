@@ -13,7 +13,7 @@
     <h2 class="mt-4 text-2xl font-bold text-slate-900 dark:text-white">Too Many Requests</h2>
     <p class="mt-2 text-slate-500 dark:text-slate-400 max-w-md">You've sent too many requests in a short period. Please wait a moment and try again.</p>
     <div class="mt-8">
-        <a href="javascript:location.reload()" class="px-6 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-xl hover:bg-indigo-700 transition-colors shadow-sm">Try Again</a>
+        <a href="javascript:location.reload()" class="px-6 py-2.5 bg-[#00A1AA] text-white text-sm font-medium rounded-xl hover:bg-[#008C94] transition-colors shadow-sm">Try Again</a>
     </div>
 </div>
 @endsection

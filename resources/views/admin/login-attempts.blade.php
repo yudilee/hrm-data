@@ -27,10 +27,10 @@
           class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
             <input type="text" name="email" value="{{ request('email') }}" placeholder="Email"
-                   class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                   class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-[#00A1AA] focus:outline-none">
             <input type="text" name="ip" value="{{ request('ip') }}" placeholder="IP address"
-                   class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-            <select name="success" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                   class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-[#00A1AA] focus:outline-none">
+            <select name="success" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-[#00A1AA] focus:outline-none">
                 <option value="">All Outcomes</option>
                 <option value="1" {{ request('success') === '1' ? 'selected' : '' }}>Successful</option>
                 <option value="0" {{ request('success') === '0' ? 'selected' : '' }}>Failed</option>
@@ -38,7 +38,7 @@
             <div class="flex gap-2">
                 <input type="date" name="from" value="{{ request('from') }}"
                        class="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
-                <button type="submit" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium">Filter</button>
+                <button type="submit" class="px-3 py-2 bg-[#00A1AA] hover:bg-[#008C94] text-white rounded-lg text-sm font-medium">Filter</button>
             </div>
         </div>
     </form>

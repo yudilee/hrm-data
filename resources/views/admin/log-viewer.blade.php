@@ -11,7 +11,7 @@
         <div class="flex flex-wrap gap-2 mb-4">
             @foreach($files as $channel => $channelFiles)
             <button @click="loadChannel('{{ $channel }}')"
-                    :class="activeChannel === '{{ $channel }}' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'"
+                    :class="activeChannel === '{{ $channel }}' ? 'bg-[#00A1AA] text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'"
                     class="px-4 py-1.5 rounded-lg text-sm font-medium transition-colors capitalize">
                 {{ $channel }}
                 <span class="ml-1 text-xs opacity-60">({{ $channelFiles->count() }})</span>
@@ -25,7 +25,7 @@
             <div x-show="activeChannel === '{{ $channel }}'" class="flex flex-wrap gap-2">
                 @foreach($channelFiles as $file)
                 <button @click="loadFile('{{ $channel }}', '{{ $file['filename'] }}')"
-                        :class="activeFile === '{{ $file['filename'] }}' ? 'ring-2 ring-indigo-500' : ''"
+                        :class="activeFile === '{{ $file['filename'] }}' ? 'ring-2 ring-[#00A1AA]' : ''"
                         class="px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-mono hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
                     {{ $file['filename'] }}
                     <span class="text-slate-400 ml-1">{{ number_format($file['size'] / 1024, 1) }} KB</span>
@@ -45,7 +45,7 @@
                     <input type="checkbox" x-model="autoRefresh" @change="toggleAutoRefresh" class="rounded">
                     Auto-refresh (30s)
                 </label>
-                <button @click="reload()" class="text-xs text-indigo-400 hover:text-indigo-300">↻ Reload</button>
+                <button @click="reload()" class="text-xs text-[#4DD8E0] hover:text-[#4DD8E0]">↻ Reload</button>
             </div>
         </div>
         <div class="p-4 h-96 overflow-y-auto font-mono text-xs leading-relaxed" id="log-output">

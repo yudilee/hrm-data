@@ -16,18 +16,18 @@
                 <p class="mt-1 text-sm text-gray-500 dark:text-slate-400">Manage and search vehicle records across the entire repository.</p>
             </div>
             <div class="flex items-center gap-3">
-                <button class="inline-flex items-center rounded-xl bg-white dark:bg-slate-800 px-4 py-2.5 text-sm font-semibold text-gray-700 dark:text-slate-300 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition-all">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                @if(auth()->check() && auth()->user()->role === 'admin')
+                <a href="{{ route('export.vehicles') }}" data-no-loading
+                    class="inline-flex items-center rounded-xl bg-white dark:bg-[#1A1D20] px-4 py-2.5 text-sm font-bold text-[#003D43] dark:text-slate-200 shadow-xs ring-1 ring-inset ring-[#DCE7E9] dark:ring-[#2D3238] hover:border-[#00A1AA] transition-all">
+                    <svg class="w-4 h-4 mr-2 text-[#00A1AA]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a1 1 0 001 1h10a1 1 0 001-1v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                     </svg>
-                    Export
-                </button>
-                <button class="inline-flex items-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xl shadow-indigo-200 hover:bg-indigo-500 transition-all active:scale-95">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                    </svg>
-                    Add Vehicle
-                </button>
+                    Export Excel
+                </a>
+                @endif
+                <span class="inline-flex items-center px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#E6F6F7] dark:bg-[#00A1AA]/15 text-[#003D43] dark:text-[#4DD8E0]">
+                    Read-Only Archive
+                </span>
             </div>
         </div>
 
@@ -39,7 +39,7 @@
                     </svg>
                 </div>
                 <input type="text" name="search" id="search" value="{{ request('search') }}"
-                    class="block w-full pl-11 rounded-xl border-0 py-3.5 px-4 text-gray-900 dark:text-white bg-white dark:bg-slate-900 ring-1 ring-inset ring-gray-300 dark:ring-slate-700 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm transition-all"
+                    class="block w-full pl-11 rounded-xl border-0 py-3.5 px-4 text-gray-900 dark:text-white bg-white dark:bg-slate-900 ring-1 ring-inset ring-gray-300 dark:ring-slate-700 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-[#00A1AA] sm:text-sm transition-all"
                     placeholder="Search Registration No, Chassis, Engine, or Description...">
                 @if(request('search'))
                 <a href="{{ route('master-vehicles.index') }}" class="absolute right-4 top-3.5 text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300">
@@ -49,7 +49,7 @@
                 </a>
                 @endif
             </div>
-            <button type="submit" class="inline-flex justify-center items-center rounded-xl bg-gray-900 dark:bg-indigo-600 px-8 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-gray-800 dark:hover:bg-indigo-500 transition-all">
+            <button type="submit" class="inline-flex justify-center items-center rounded-xl bg-[#00A1AA] px-8 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-[#008C94] transition-all cursor-pointer">
                 Filter
             </button>
         </form>
@@ -74,11 +74,12 @@
                         <th class="px-4 py-5">Chassis No</th>
                         <th class="px-4 py-5">Engine No</th>
                         <th class="px-4 py-5 text-right">Customer</th>
+                        <th class="px-6 py-5 text-right">Quick Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100 dark:divide-slate-700">
                     @forelse($vehicles as $vehicle)
-                    <tr class="hover:bg-indigo-50/30 dark:hover:bg-indigo-900/10 transition-colors group table-row-hover border-l-2 border-transparent">
+                    <tr class="hover:bg-[#E6F6F7]/40 dark:hover:bg-[#00A1AA]/10 transition-colors group table-row-hover border-l-2 border-transparent">
                         <td class="px-8 py-4">
                             <div class="flex flex-col">
                                 <span class="font-bold text-gray-900 dark:text-white">{{ $vehicle->registration_no ?: '-' }}</span>
@@ -88,12 +89,12 @@
                         <td class="px-4 py-4">
                             <div class="flex flex-col max-w-[200px] overflow-hidden">
                                 <span class="font-medium text-gray-700 dark:text-slate-200 truncate">{{ $vehicle->description ?: '-' }}</span>
-                                <span class="text-xs text-indigo-500 dark:text-indigo-400 font-semibold uppercase">{{ $vehicle->variant ?: '-' }}</span>
+                                <span class="text-xs text-[#00A1AA] dark:text-[#4DD8E0] font-semibold uppercase">{{ $vehicle->variant ?: '-' }}</span>
                             </div>
                         </td>
                         <td class="px-4 py-4">
                             <a href="{{ route('master-vehicles.show', $vehicle->id) }}"
-                               class="inline-flex items-center font-mono text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300 group-hover:underline">
+                               class="inline-flex items-center font-mono text-[#00757C] dark:text-[#4DD8E0] hover:text-[#003D43] dark:hover:text-[#4DD8E0] group-hover:underline">
                                 {{ $vehicle->chassis_no ?: '-' }}
                                 <svg class="w-3 h-3 ml-1 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
@@ -107,7 +108,7 @@
                                    @click="customerModal = JSON.parse($el.dataset.customer)"
                                    data-customer="{{ json_encode([
                                        'id'           => $vehicle->customer->id,
-                                       'name'         => $vehicle->customer->name ?? '(No Name)',
+                                       'name'         => $vehicle->customer->name ?: ($vehicle->customer->company_name ?: '(No Name)'),
                                        'title'        => $vehicle->customer->title,
                                        'email'        => $vehicle->customer->email,
                                        'address'      => $vehicle->customer->full_address,
@@ -119,17 +120,35 @@
                                        'source'       => $vehicle->customer->source,
                                        'date_created' => $vehicle->customer->date_created?->format('d M Y'),
                                    ]) }}"
-                                   class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-900 dark:hover:text-indigo-300 font-medium">
-                                   {{ $vehicle->customer->name ?: '(No Name)' }}
+                                   class="text-[#00A1AA] hover:text-[#003D43] dark:text-[#4DD8E0] dark:hover:text-white font-semibold">
+                                   {{ $vehicle->customer->name ?: ($vehicle->customer->company_name ?: '(No Name)') }}
                                </button>
                            @else
                                <span class="text-gray-400 dark:text-slate-600">-</span>
                            @endif
                         </td>
+                        <td class="px-6 py-4 text-right">
+                            <div class="inline-flex items-center gap-1.5">
+                                <a href="{{ route('master-vehicles.show', $vehicle->id) }}" title="Vehicle Profile"
+                                    class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-[#252830] text-slate-700 dark:text-slate-200 hover:bg-[#003D43] hover:text-white transition-colors">
+                                    Profile
+                                </a>
+                                @if($vehicle->chassis_no)
+                                <a href="{{ route('service-history.index', ['chasn' => $vehicle->chassis_no]) }}" title="Service History"
+                                    class="px-2 py-1 rounded-lg text-[11px] font-bold bg-[#E6F6F7] dark:bg-[#00A1AA]/20 text-[#003D43] dark:text-[#4DD8E0] hover:bg-[#00A1AA] hover:text-white transition-colors">
+                                    History
+                                </a>
+                                <a href="{{ route('labour-search', ['chassis' => $vehicle->chassis_no]) }}" title="RTS Labour Lookup"
+                                    class="px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white transition-colors">
+                                    Labour
+                                </a>
+                                @endif
+                            </div>
+                        </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" class="px-8 py-12">
+                        <td colspan="6" class="px-8 py-12">
                             <x-ui.empty-state 
                                 title="No vehicles found" 
                                 message="Try adjusting your search filters to find what you are looking for."
@@ -166,14 +185,14 @@
              x-transition:leave-end="opacity-0 translate-y-4 scale-95">
 
             <!-- Header -->
-            <div class="bg-indigo-600 px-6 sm:px-8 py-6 text-white pb-10">
+            <div class="bg-gradient-to-r from-[#003D43] to-[#00A1AA] px-6 sm:px-8 py-6 text-white pb-10">
                 <div class="flex items-start justify-between">
                     <div>
-                        <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-200 bg-indigo-500/50 px-2 py-0.5 rounded-full" x-text="customerModal?.source === 'vehicle_import' ? 'Legacy System' : 'Standard Master'"></span>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-[#B8F0F3] bg-[#00A1AA]/50 px-2 py-0.5 rounded-full" x-text="customerModal?.source === 'vehicle_import' ? 'Legacy System' : 'Standard Master'"></span>
                         <h3 class="mt-3 text-2xl font-bold" x-text="customerModal?.name"></h3>
-                        <p class="text-indigo-200 text-sm font-mono mt-1" x-text="'ID: ' + customerModal?.id"></p>
+                        <p class="text-[#B8F0F3] text-sm font-mono mt-1" x-text="'ID: ' + customerModal?.id"></p>
                     </div>
-                    <button @click="customerModal = null" class="rounded-xl p-2 text-indigo-100 hover:text-white hover:bg-indigo-500 transition-all">
+                    <button @click="customerModal = null" class="rounded-xl p-2 text-[#B8F0F3] hover:text-white hover:bg-[#00A1AA] transition-all">
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
@@ -191,7 +210,7 @@
                         </div>
                         <div x-show="customerModal?.email">
                             <p class="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-wider">Email</p>
-                            <a :href="'mailto:' + customerModal?.email" class="mt-1 text-sm font-medium text-indigo-600 dark:text-indigo-400" x-text="customerModal?.email"></a>
+                            <a :href="'mailto:' + customerModal?.email" class="mt-1 text-sm font-medium text-[#00757C] dark:text-[#4DD8E0]" x-text="customerModal?.email"></a>
                         </div>
                     </div>
 
@@ -215,10 +234,10 @@
 
             <!-- Footer -->
             <div class="px-6 sm:px-8 py-6 flex items-center justify-between">
-                <a :href="'/master-customers/' + customerModal?.id" class="text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors">
+                <a :href="'/master-customers/' + customerModal?.id" class="text-sm font-bold text-[#00757C] dark:text-[#4DD8E0] hover:text-[#003D43] dark:hover:text-[#4DD8E0] transition-colors">
                     Full Profile &rarr;
                 </a>
-                <button @click="customerModal = null" class="rounded-xl px-6 py-2.5 bg-gray-900 dark:bg-indigo-600 text-white text-sm font-bold hover:bg-gray-800 dark:hover:bg-indigo-500 transition-all">
+                <button @click="customerModal = null" class="rounded-xl px-6 py-2.5 bg-gray-900 dark:bg-[#00A1AA] text-white text-sm font-bold hover:bg-gray-800 dark:hover:bg-[#00A1AA] transition-all">
                     Close
                 </button>
             </div>

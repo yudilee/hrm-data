@@ -17,7 +17,7 @@
             </div>
             
             <div class="flex items-center gap-2">
-                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg transition-colors flex items-center gap-2">
+                <button type="submit" class="bg-[#00A1AA] hover:bg-[#008C94] text-white px-4 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     Search
                 </button>

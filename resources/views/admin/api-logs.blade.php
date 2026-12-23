@@ -35,23 +35,23 @@
           class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
         <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
             <input type="text" name="token_name" value="{{ request('token_name') }}" placeholder="Token name"
-                   class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                   class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-[#00A1AA] focus:outline-none">
             <input type="text" name="ip" value="{{ request('ip') }}" placeholder="IP address"
-                   class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                   class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-[#00A1AA] focus:outline-none">
             <input type="text" name="path" value="{{ request('path') }}" placeholder="Path /api/v2/..."
-                   class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-            <select name="status" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                   class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-[#00A1AA] focus:outline-none">
+            <select name="status" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-[#00A1AA] focus:outline-none">
                 <option value="">All Status</option>
                 <option value="2" {{ request('status') == '2' ? 'selected' : '' }}>2xx Success</option>
                 <option value="4" {{ request('status') == '4' ? 'selected' : '' }}>4xx Client Error</option>
                 <option value="5" {{ request('status') == '5' ? 'selected' : '' }}>5xx Server Error</option>
             </select>
             <input type="date" name="from" value="{{ request('from') }}"
-                   class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                   class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-[#00A1AA] focus:outline-none">
             <div class="flex gap-2">
                 <input type="date" name="to" value="{{ request('to') }}"
-                       class="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                <button type="submit" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition-colors">Filter</button>
+                       class="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-[#00A1AA] focus:outline-none">
+                <button type="submit" class="px-3 py-2 bg-[#00A1AA] hover:bg-[#008C94] text-white rounded-lg text-sm font-medium transition-colors">Filter</button>
             </div>
         </div>
     </form>
@@ -93,7 +93,7 @@
                             <span class="inline-block px-1.5 py-0.5 rounded text-xs font-bold {{ $statusColor }}">{{ $log->response_status }}</span>
                         </td>
                         <td class="px-4 py-2.5 text-slate-500">{{ $log->response_time_ms }}</td>
-                        <td class="px-4 py-2.5 font-mono text-indigo-600 dark:text-indigo-400">{{ $log->token_name ?? '—' }}</td>
+                        <td class="px-4 py-2.5 font-mono text-[#00757C] dark:text-[#4DD8E0]">{{ $log->token_name ?? '—' }}</td>
                         <td class="px-4 py-2.5 text-slate-500 font-mono whitespace-nowrap">{{ $log->ip_address }}</td>
                         <td class="px-4 py-2.5 text-slate-400 truncate max-w-xs" title="{{ $log->user_agent }}">{{ Str::limit($log->user_agent, 40) }}</td>
                     </tr>

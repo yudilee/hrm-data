@@ -15,7 +15,7 @@
         {{ $exception->getMessage() ?: "You don't have permission to access this page. Please contact your administrator if you believe this is a mistake." }}
     </p>
     <div class="mt-8">
-        <a href="{{ route('dashboard') }}" class="px-6 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-xl hover:bg-indigo-700 transition-colors shadow-sm">Go to Dashboard</a>
+        <a href="{{ route('dashboard') }}" class="px-6 py-2.5 bg-[#00A1AA] text-white text-sm font-medium rounded-xl hover:bg-[#008C94] transition-colors shadow-sm">Go to Dashboard</a>
     </div>
 </div>
 @endsection

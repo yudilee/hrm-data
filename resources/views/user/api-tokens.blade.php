@@ -40,7 +40,7 @@
             <div>
                 <label class="block text-sm font-medium mb-1.5" for="token_name">Token Name</label>
                 <input id="token_name" type="text" name="name" required placeholder="e.g. personal-script, my-mobile-app"
-                    class="w-full md:w-1/2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                    class="w-full md:w-1/2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-[#00A1AA] focus:outline-none"
                     value="{{ old('name') }}">
                 @error('name') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
             </div>
@@ -53,10 +53,10 @@
                     @foreach($abilities as $key => $description)
                     <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors">
                         <input type="checkbox" name="abilities[]" value="{{ $key }}"
-                            class="mt-0.5 rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500"
+                            class="mt-0.5 rounded border-slate-300 dark:border-slate-600 text-[#00757C] focus:ring-[#00A1AA]"
                             checked>
                         <div>
-                            <p class="text-sm font-semibold font-mono text-indigo-600 dark:text-indigo-400">{{ $key }}</p>
+                            <p class="text-sm font-semibold font-mono text-[#00757C] dark:text-[#4DD8E0]">{{ $key }}</p>
                             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ $description }}</p>
                         </div>
                     </label>
@@ -66,7 +66,7 @@
             </div>
 
             <div class="flex justify-end">
-                <button type="submit" class="px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-colors">
+                <button type="submit" class="px-5 py-2.5 rounded-lg bg-[#00A1AA] hover:bg-[#008C94] text-white font-semibold text-sm transition-colors">
                     Generate Token
                 </button>
             </div>
@@ -105,7 +105,7 @@
                         <td class="px-6 py-4">
                             <div class="flex flex-wrap gap-1">
                                 @foreach($token->abilities as $ability)
-                                <span class="inline-block px-2 py-0.5 rounded-full text-xs font-mono bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400">
+                                <span class="inline-block px-2 py-0.5 rounded-full text-xs font-mono bg-[#E6F6F7] dark:bg-[#00A1AA]/30 text-[#003D43] dark:text-[#4DD8E0]">
                                     {{ $ability }}
                                 </span>
                                 @endforeach
@@ -137,7 +137,7 @@
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
         <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
             <h2 class="text-lg font-semibold flex items-center gap-2">
-                <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <svg class="w-5 h-5 text-[#00A1AA]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 How to Use Your Token
             </h2>
         </div>
@@ -147,7 +147,7 @@
                 <div>
                     <h4 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-2">1. Authentication Header</h4>
                     <p class="text-sm text-slate-600 dark:text-slate-400 mb-3">Include your token in the <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">Authorization</code> header as a Bearer token.</p>
-                    <div class="bg-slate-900 rounded-lg p-4 font-mono text-xs text-indigo-300 border border-slate-700">
+                    <div class="bg-slate-900 rounded-lg p-4 font-mono text-xs text-[#4DD8E0] border border-slate-700">
                         Authorization: Bearer <span class="text-emerald-400">your_token_here</span>
                     </div>
                 </div>
@@ -170,7 +170,7 @@
                         @endphp
                         @foreach($apiEndpoints as $path => $ability)
                         <div class="flex items-center justify-between gap-4 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50">
-                            <code class="text-xs text-indigo-600 dark:text-indigo-400 font-bold">{{ $path }}</code>
+                            <code class="text-xs text-[#00757C] dark:text-[#4DD8E0] font-bold">{{ $path }}</code>
                             <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400">{{ $ability }}</span>
                         </div>
                         @endforeach
@@ -183,7 +183,7 @@
                 <div>
                     <h4 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-2">3. cURL Example</h4>
                     <div class="bg-slate-900 rounded-lg p-4 font-mono text-[11px] text-slate-300 border border-slate-700 leading-relaxed overflow-x-auto">
-                        <span class="text-purple-400">curl</span> -X GET <span class="text-emerald-400">"https://hrm-data.hartonomotor-group.com/api/v2/customers"</span> \<br>
+                        <span class="text-[#4DD8E0]">curl</span> -X GET <span class="text-emerald-400">"https://hrm-data.hartonomotor-group.com/api/v2/customers"</span> \<br>
                         &nbsp;&nbsp;&nbsp;&nbsp; -H <span class="text-emerald-400">"Authorization: Bearer your_token_here"</span> \<br>
                         &nbsp;&nbsp;&nbsp;&nbsp; -H <span class="text-emerald-400">"Accept: application/json"</span>
                     </div>
@@ -205,14 +205,14 @@
                             <span><strong>Security:</strong> Never commit tokens to public repositories (git).</span>
                         </li>
                         <li class="flex gap-2">
-                            <span class="text-indigo-500 font-bold">ℹ</span>
+                            <span class="text-[#00A1AA] font-bold">ℹ</span>
                             <span><strong>Audit:</strong> All requests are logged with your User ID and IP address.</span>
                         </li>
                     </ul>
                 </div>
                 
                 <div class="pt-2">
-                    <a href="/docs/api" target="_blank" class="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                    <a href="/docs/api" target="_blank" class="inline-flex items-center gap-2 text-sm font-semibold text-[#00757C] dark:text-[#4DD8E0] hover:underline">
                         View Full API Interactive Documentation
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-0L10 14"/></svg>
                     </a>

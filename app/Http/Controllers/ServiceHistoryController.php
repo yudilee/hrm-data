@@ -63,7 +63,7 @@ class ServiceHistoryController extends Controller
                     'id' => $row->id,
                     'CJOBN' => $row->CJOBN,
                     'CINVN' => $row->CINVN,
-                    'DRECV' => $row->DRECV ? Carbon::parse($row->DRECV)->format('d/m/Y') : '',
+                    'DRECV' => ($row->DRECV ?? $row->DINVN) ? Carbon::parse($row->DRECV ?? $row->DINVN)->format('d/m/Y') : '',
                     'DINVN' => $row->DINVN ? Carbon::parse($row->DINVN)->format('d/m/Y') : '',
                     'ALBRS' => $row->ALBRS,
                     'ASPTS' => $row->ASPTS,

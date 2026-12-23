@@ -45,7 +45,7 @@
                 </div>
                 <div class="flex gap-3 pt-2">
                     <a href="{{ route('admin.users.index') }}" class="flex-1 py-2.5 text-center bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium rounded-lg hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">Cancel</a>
-                    <button type="submit" class="flex-1 py-2.5 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition-colors">Save Changes</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-[#00A1AA] text-white text-sm font-semibold rounded-lg hover:bg-[#008C94] transition-colors cursor-pointer">Save Changes</button>
                 </div>
             </div>
         </form>

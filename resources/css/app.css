@@ -3,31 +3,41 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Lato', ui-sans-serif, system-ui, -apple-system, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* Control Tower — Hartono Group Brand Palette */
+    --color-hrm-teal: #00A1AA;
+    --color-hrm-teal-hover: #008C94;
+    --color-hrm-teal-deep: #003D43;
+    --color-hrm-teal-tint: #E6F6F7;
+    --color-hrm-canvas: #F4F8F9;
+    --color-hrm-border: #DCE7E9;
+    --color-hrm-dark-canvas: #001112;
+    --color-hrm-dark-sidebar: #0C1819;
+    --color-hrm-dark-card: #1A1D20;
+    --color-hrm-dark-elevated: #252830;
+    --color-hrm-dark-border: #2D3238;
 }
 
-/*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
 @layer base {
     *,
     ::after,
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
+        border-color: var(--color-hrm-border, #DCE7E9);
     }
 
-    /* Custom scrollbar */
+    html {
+        scroll-behavior: smooth;
+    }
+
+    /* Custom Scrollbar Styling */
     ::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
+        width: 7px;
+        height: 7px;
     }
 
     ::-webkit-scrollbar-track {
@@ -35,20 +45,82 @@
     }
 
     ::-webkit-scrollbar-thumb {
-        background: rgb(148 163 184 / 0.4);
-        border-radius: 3px;
+        background: rgba(0, 161, 170, 0.25);
+        border-radius: 9999px;
+    }
+
+    .dark ::-webkit-scrollbar-thumb {
+        background: rgba(0, 161, 170, 0.30);
     }
 
     ::-webkit-scrollbar-thumb:hover {
-        background: rgb(148 163 184 / 0.6);
+        background: #00A1AA;
     }
 
-    /* Firefox scrollbar */
+    /* Firefox */
     * {
         scrollbar-width: thin;
-        scrollbar-color: rgb(148 163 184 / 0.4) transparent;
+        scrollbar-color: rgba(0, 161, 170, 0.30) transparent;
     }
 }
+
+/* MRFS-inspired thin sidebar scrollbars */
+.hrm-sidebar-nav {
+    scrollbar-gutter: stable;
+}
+.hrm-sidebar-nav::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+.hrm-sidebar-nav::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 161, 170, 0.18);
+    border-radius: 9999px;
+}
+.hrm-sidebar-nav:hover::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 161, 170, 0.45);
+}
+.hrm-sidebar-nav::-webkit-scrollbar-thumb:hover {
+    background-color: #00A1AA;
+}
+
+/* Control Tower Hero Banner */
+.hero-hartono {
+    background: linear-gradient(135deg, #003D43 0%, #00757C 52%, #00A1AA 100%);
+    position: relative;
+    overflow: hidden;
+}
+.hero-hartono::before {
+    content: '';
+    position: absolute;
+    top: -45%;
+    right: -8%;
+    width: 320px;
+    height: 320px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 9999px;
+    pointer-events: none;
+}
+
+/* Control Tower Top-Accent KPI Cards */
+.stat-card-accent {
+    position: relative;
+    overflow: hidden;
+}
+.stat-card-accent::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: #00A1AA;
+    opacity: 0.9;
+}
+.stat-card-accent.accent-deep::before { background: #003D43; }
+.stat-card-accent.accent-cyan::before { background: #0DCAF0; }
+.stat-card-accent.accent-emerald::before { background: #198754; }
+.stat-card-accent.accent-amber::before { background: #F59E0B; }
+.stat-card-accent.accent-rose::before { background: #DC3545; }
 
 /* Tooltip styles for sidebar collapsed mode */
 [data-tooltip] {
@@ -63,18 +135,18 @@
     transform: translateY(-50%);
     padding: 4px 10px;
     border-radius: 6px;
-    background: #1e293b;
+    background: #003D43;
     color: #fff;
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
     white-space: nowrap;
     z-index: 100;
     pointer-events: none;
 }
 
 .dark [data-tooltip]:hover::after {
-    background: #e2e8f0;
-    color: #1e293b;
+    background: #E6F6F7;
+    color: #003D43;
 }
 
 /* Toast slide-in animation */
@@ -87,53 +159,11 @@
     animation: slide-in 0.3s ease-out;
 }
 
-@layer base {
-    /* Custom Scrollbar Styling */
-    ::-webkit-scrollbar {
-        width: 8px;
-        height: 8px;
-    }
-
-    ::-webkit-scrollbar-track {
-        background: transparent;
-    }
-
-    ::-webkit-scrollbar-thumb {
-        background: var(--color-slate-300);
-        border-radius: 10px;
-        border: 2px solid transparent;
-        background-clip: content-box;
-    }
-
-    .dark ::-webkit-scrollbar-thumb {
-        background: var(--color-slate-700);
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-        background: var(--color-slate-400);
-        background-clip: content-box;
-    }
-
-    .dark ::-webkit-scrollbar-thumb:hover {
-        background: var(--color-slate-600);
-    }
-
-    /* Firefox */
-    * {
-        scrollbar-width: thin;
-        scrollbar-color: var(--color-slate-300) transparent;
-    }
-
-    .dark * {
-        scrollbar-color: var(--color-slate-700) transparent;
-    }
-}
-
 /* Page fade-in-up transition */
 @keyframes fadeInUp {
     from {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translateY(6px);
     }
     to {
         opacity: 1;
@@ -142,7 +172,7 @@
 }
 
 .animate-fade-in-up {
-    animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: fadeInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Top Progress Bar loading indicator */
@@ -152,7 +182,7 @@
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, var(--color-indigo-500) 0%, var(--color-emerald-500) 50%, var(--color-indigo-500) 100%);
+    background: linear-gradient(90deg, #003D43 0%, #00A1AA 50%, #003D43 100%);
     background-size: 200% auto;
     z-index: 9999;
     animation: progress-slide 1.5s infinite linear;
@@ -164,53 +194,48 @@
     100% { background-position: 200% 50%; }
 }
 
-/* Scroll behavior smooth */
-html {
-    scroll-behavior: smooth;
-}
-
-/* Premium Card hover lifts */
+/* Card hover lifts */
 .hover-lift {
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .hover-lift:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 20px -8px rgba(99, 102, 241, 0.15);
+    box-shadow: 0 10px 24px -8px rgba(0, 161, 170, 0.18);
 }
 
-/* Premium Table row hovers */
+/* Table row hover accent */
 .table-row-hover {
     transition: background-color 0.15s ease, border-left-color 0.15s ease;
 }
 .table-row-hover:hover {
-    border-left-color: var(--color-indigo-500);
+    border-left-color: #00A1AA;
 }
 
-/* Staggered load animation for sidebar */
-.sidebar-stagger-item {
-    opacity: 0;
-    transform: translateX(-10px);
-    animation: sidebarItemSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes sidebarItemSlide {
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
-/* Button Active Scaling click feedback */
-button:active, 
+/* Button active feedback */
+button:active,
 .btn-press:active,
 a.btn-press:active {
-    transform: scale(0.97);
+    transform: scale(0.98);
     transition: transform 0.1s ease;
 }
 
-/* Focus Visible Styling for accessible navigation */
+/* Focus visible ring (Hartono Teal) */
 *:focus-visible {
-    outline: 2px solid var(--color-indigo-500);
+    outline: 2px solid #00A1AA;
     outline-offset: 2px;
 }
 
+/* Mobile bottom nav clearance */
+@media (max-width: 1279px) {
+    .hrm-main-content {
+        padding-bottom: 5.25rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

@@ -24,15 +24,15 @@
                         <p class="font-semibold text-slate-800 dark:text-slate-200">{{ $req->name }}
                             @if($req->company)<span class="text-slate-400 font-normal text-sm ml-1">— {{ $req->company }}</span>@endif
                         </p>
-                        <p class="text-sm text-indigo-600 dark:text-indigo-400">{{ $req->email }}</p>
+                        <p class="text-sm text-[#00757C] dark:text-[#4DD8E0]">{{ $req->email }}</p>
                         <p class="text-xs text-slate-500 mt-1">Submitted {{ $req->created_at->diffForHumans() }}</p>
                         <div class="mt-2 flex flex-wrap gap-1">
                             @foreach($req->requested_abilities as $ability)
-                            <span class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400 text-xs font-mono">{{ $ability }}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-[#E6F6F7] dark:bg-[#00A1AA]/30 text-[#003D43] dark:text-[#4DD8E0] text-xs font-mono">{{ $ability }}</span>
                             @endforeach
                         </div>
                     </div>
-                    <button @click="open = !open" class="text-sm text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 font-medium shrink-0">
+                    <button @click="open = !open" class="text-sm text-[#00757C] hover:text-[#003D43] dark:text-[#4DD8E0] font-medium shrink-0">
                         Review →
                     </button>
                 </div>

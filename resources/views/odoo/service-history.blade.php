@@ -96,9 +96,9 @@
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
-            <div class="bg-indigo-50/50 rounded-xl p-3 text-center border border-indigo-100">
-                <p class="text-xl font-black text-indigo-600">{{ $histories->count() }}</p>
-                <p class="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">Service Visits</p>
+            <div class="bg-[#E6F6F7]/50 rounded-xl p-3 text-center border border-[#00A1AA]/30">
+                <p class="text-xl font-black text-[#00757C]">{{ $histories->count() }}</p>
+                <p class="text-[10px] font-bold text-[#00A1AA] uppercase tracking-widest">Service Visits</p>
             </div>
             <div class="bg-emerald-50/50 rounded-xl p-3 text-center border border-emerald-100">
                 <p class="text-xl font-black text-emerald-600">{{ $histories->sum(fn($h) => $h->labours->count()) }}</p>
@@ -108,13 +108,13 @@
                 <p class="text-xl font-black text-amber-600">{{ $histories->sum(fn($h) => $h->parts->count()) }}</p>
                 <p class="text-[10px] font-bold text-amber-500 uppercase tracking-widest">Total Parts</p>
             </div>
-            <div class="bg-purple-50/50 rounded-xl p-3 text-center border border-purple-100">
+            <div class="bg-[#E6F6F7]/50 rounded-xl p-3 text-center border border-[#00A1AA]/30">
                 @php
                     $dates = $histories->filter(fn($h) => $h->DINVN)->pluck('DINVN')->sort();
                     $range = $dates->isNotEmpty() ? $dates->first()->format('Y') . ' — ' . $dates->last()->format('Y') : '-';
                 @endphp
-                <p class="text-xl font-black text-purple-600">{{ $range }}</p>
-                <p class="text-[10px] font-bold text-purple-500 uppercase tracking-widest">Date Range</p>
+                <p class="text-xl font-black text-[#00757C]">{{ $range }}</p>
+                <p class="text-[10px] font-bold text-[#00A1AA] uppercase tracking-widest">Date Range</p>
             </div>
         </div>
         @endif
@@ -128,7 +128,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             </div>
             <input type="text" x-model="search" placeholder="Search repairs or parts..."
-                class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl bg-slate-50 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all">
+                class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl bg-slate-50 text-sm focus:ring-2 focus:ring-[#00A1AA] focus:border-[#00A1AA] outline-none transition-all">
         </div>
         
         <form method="POST" action="{{ route('odoo.service-history.export') }}">
@@ -136,7 +136,7 @@
             <input type="hidden" name="export_token" value="{{ $exportToken }}">
             <input type="hidden" name="chassis" value="{{ $chassis }}">
             <input type="hidden" name="search" :value="search">
-            <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm transition-all flex items-center gap-2 shadow-sm">
+            <button type="submit" class="px-4 py-2 bg-[#00757C] hover:bg-[#005B63] text-white font-bold rounded-xl text-sm cursor-pointer transition-all flex items-center gap-2 shadow-sm">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                 Export CSV
             </button>
@@ -182,7 +182,7 @@
                             <td class="px-3 py-3 font-bold" x-text="h.police_no"></td>
                             <td class="px-3 py-3 font-mono text-[11px]" x-text="h.chassis_no"></td>
                             <td class="px-3 py-3" x-text="h.receive_date"></td>
-                            <td class="px-3 py-3 font-bold text-indigo-600" x-text="h.invoice_no"></td>
+                            <td class="px-3 py-3 font-bold text-[#00757C]" x-text="h.invoice_no"></td>
                             <td class="px-3 py-3" x-text="h.invoice_date"></td>
                             <td class="px-3 py-3 text-right font-mono" x-text="formatNumber(h.labour_total)"></td>
                             <td class="px-3 py-3 text-right font-mono" x-text="formatNumber(h.part_total)"></td>
@@ -206,7 +206,7 @@
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
             <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
                 <h4 class="text-xs font-black text-slate-800 uppercase tracking-widest">
-                    Labour Detail Invoice : <span class="text-indigo-600" x-text="selectedInvoice.invoice_no"></span>
+                    Labour Detail Invoice : <span class="text-[#00757C]" x-text="selectedInvoice.invoice_no"></span>
                 </h4>
             </div>
             <div class="overflow-x-auto">
@@ -226,7 +226,7 @@
                                 <td class="px-4 py-2.5 text-center text-slate-400 font-bold" x-text="i + 1"></td>
                                 <td class="px-4 py-2.5">
                                     <span x-show="l.code" 
-                                          :class="isSpecialCode(l.code) ? 'text-purple-500' : 'text-indigo-500'"
+                                          :class="isSpecialCode(l.code) ? 'text-[#00A1AA]' : 'text-[#00A1AA]'"
                                           class="font-mono font-black block text-[10px] uppercase" x-text="l.code"></span>
                                     <span class="text-slate-700 font-medium" x-html="highlightText(l.description)"></span>
                                 </td>

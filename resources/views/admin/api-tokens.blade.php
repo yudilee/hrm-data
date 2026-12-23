@@ -42,7 +42,7 @@
                 <div>
                     <label class="block text-sm font-medium mb-1.5" for="user_id">Token Owner</label>
                     <select id="user_id" name="user_id" required
-                        class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-[#00A1AA] focus:outline-none">
                         @foreach($users as $user)
                         <option value="{{ $user->id }}">{{ $user->name }} ({{ $user->email }}) — {{ ucfirst($user->role) }}</option>
                         @endforeach
@@ -54,7 +54,7 @@
                 <div>
                     <label class="block text-sm font-medium mb-1.5" for="token_name">Token Name</label>
                     <input id="token_name" type="text" name="name" required placeholder="e.g. odoo-sync, mobile-app, dashboard"
-                        class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                        class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-[#00A1AA] focus:outline-none"
                         value="{{ old('name') }}">
                     @error('name') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>
@@ -68,11 +68,11 @@
                     @foreach($abilities as $key => $description)
                     <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors">
                         <input type="checkbox" name="abilities[]" value="{{ $key }}"
-                            class="mt-0.5 rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500"
+                            class="mt-0.5 rounded border-slate-300 dark:border-slate-600 text-[#00757C] focus:ring-[#00A1AA]"
                             {{ $key === '*' ? '' : 'checked' }}
                             {{ in_array($key, old('abilities', []), true) ? 'checked' : '' }}>
                         <div>
-                            <p class="text-sm font-semibold font-mono text-indigo-600 dark:text-indigo-400">{{ $key }}</p>
+                            <p class="text-sm font-semibold font-mono text-[#00757C] dark:text-[#4DD8E0]">{{ $key }}</p>
                             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ $description }}</p>
                         </div>
                     </label>
@@ -82,7 +82,7 @@
             </div>
 
             <div class="flex justify-end">
-                <button type="submit" class="px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-colors">
+                <button type="submit" class="px-5 py-2.5 rounded-lg bg-[#00A1AA] hover:bg-[#008C94] text-white font-semibold text-sm transition-colors">
                     Generate Token
                 </button>
             </div>
@@ -127,7 +127,7 @@
                             <div class="flex flex-wrap gap-1">
                                 @foreach($token->abilities as $ability)
                                 <span class="inline-block px-2 py-0.5 rounded-full text-xs font-mono
-                                    {{ $ability === '*' ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400' : 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400' }}">
+                                    {{ $ability === '*' ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400' : 'bg-[#E6F6F7] dark:bg-[#00A1AA]/30 text-[#003D43] dark:text-[#4DD8E0]' }}">
                                     {{ $ability }}
                                 </span>
                                 @endforeach
@@ -177,14 +177,14 @@
             @endphp
             @foreach($endpoints as $endpoint => $desc)
             <div class="flex items-baseline gap-2">
-                <code class="text-indigo-600 dark:text-indigo-400 text-xs">{{ $endpoint }}</code>
+                <code class="text-[#00757C] dark:text-[#4DD8E0] text-xs">{{ $endpoint }}</code>
                 <span class="text-slate-500 dark:text-slate-400 text-xs shrink-0">— {{ $desc }}</span>
             </div>
             @endforeach
         </div>
         <p class="mt-4 text-xs text-slate-500">
             Use <code class="bg-slate-200 dark:bg-slate-800 px-1 rounded">Authorization: Bearer {token}</code> header.
-            Full docs at <a href="/docs/api" target="_blank" class="text-indigo-600 dark:text-indigo-400 hover:underline">/docs/api</a>.
+            Full docs at <a href="/docs/api" target="_blank" class="text-[#00757C] dark:text-[#4DD8E0] hover:underline">/docs/api</a>.
         </p>
     </div>
 

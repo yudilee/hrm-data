@@ -9,7 +9,6 @@ use App\Models\ServiceHistory;
 use App\Models\ServiceHistoryLabour;
 use App\Models\ServiceHistoryPart;
 use App\Models\Setting;
-use App\Services\OdooService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -127,70 +126,6 @@ class SettingController extends Controller
             'log' => Cache::get('labour_rebuild_log', ''),
             'started_at' => Cache::get('labour_rebuild_started_at', ''),
             'finished_at' => Cache::get('labour_rebuild_finished_at', ''),
-        ]);
-    }
-
-    /**
-     * Save Odoo configuration
-     */
-    public function saveOdooConfig(Request $request): JsonResponse
-    {
-        $request->validate([
-            'odoo_url' => 'required|url',
-            'odoo_db' => 'required|string',
-            'odoo_user' => 'required|string',
-            'odoo_password' => 'required|string',
-        ]);
-
-        Setting::set('odoo_url', $request->input('odoo_url'));
-        Setting::set('odoo_db', $request->input('odoo_db'));
-        Setting::set('odoo_user', $request->input('odoo_user'));
-        Setting::set('odoo_password', $request->input('odoo_password'));
-
-        return response()->json(['success' => true, 'message' => 'Odoo configuration saved successfully.']);
-    }
-
-    /**
-     * Test Odoo connection
-     */
-    public function testOdooConnection(): JsonResponse
-    {
-        $odoo = new OdooService;
-        $result = $odoo->testConnection();
-
-        return response()->json($result);
-    }
-
-    /**
-     * Get schedule configuration
-     */
-    public function getSchedule(): JsonResponse
-    {
-        return response()->json([
-            'enabled' => Setting::getValue('odoo_schedule_enabled', 'false') === 'true',
-            'interval' => Setting::getValue('odoo_schedule_interval', 'daily'),
-            'last_sync' => Setting::getValue('odoo_last_sync', null),
-        ]);
-    }
-
-    /**
-     * Save schedule configuration
-     */
-    public function saveSchedule(Request $request): JsonResponse
-    {
-        $validated = $request->validate([
-            'enabled' => 'required|boolean',
-            'interval' => 'required|in:hourly,every_2_hours,every_4_hours,every_6_hours,every_12_hours,daily',
-        ]);
-
-        Setting::setValue('odoo_schedule_enabled', $validated['enabled'] ? 'true' : 'false');
-        Setting::setValue('odoo_schedule_interval', $validated['interval']);
-
-        return response()->json([
-            'success' => true,
-            'message' => $validated['enabled']
-                ? "Auto-sync enabled ({$validated['interval']})"
-                : 'Auto-sync disabled',
         ]);
     }
 }

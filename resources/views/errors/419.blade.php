@@ -13,7 +13,7 @@
     <h2 class="mt-4 text-2xl font-bold text-slate-900 dark:text-white">Session Expired</h2>
     <p class="mt-2 text-slate-500 dark:text-slate-400 max-w-md">Your session has expired due to inactivity. Please refresh the page and log in again.</p>
     <div class="mt-8 flex gap-3">
-        <a href="javascript:location.reload()" class="px-6 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-xl hover:bg-indigo-700 transition-colors shadow-sm">Refresh Page</a>
+        <a href="javascript:location.reload()" class="px-6 py-2.5 bg-[#00A1AA] text-white text-sm font-medium rounded-xl hover:bg-[#008C94] transition-colors shadow-sm">Refresh Page</a>
         <a href="{{ route('login') }}" class="px-6 py-2.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium rounded-xl hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors">Login</a>
     </div>
 </div>

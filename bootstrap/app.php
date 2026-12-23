@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Middleware\CheckRole;
 use App\Http\Middleware\CheckTokenIpAllowlist;
+use App\Http\Middleware\EnsureArchiveNotFrozen;
 use App\Http\Middleware\LogApiAccess;
 use App\Http\Middleware\UpdateSessionActivity;
 use App\Http\Middleware\VerifyOdooSignature;
@@ -42,6 +43,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'ability' => CheckForAnyAbility::class,
             'api.log' => LogApiAccess::class,
             'api.ip-allowlist' => CheckTokenIpAllowlist::class,
+            'archive.writable' => EnsureArchiveNotFrozen::class,
             'odoo.signature' => VerifyOdooSignature::class,
         ]);
 

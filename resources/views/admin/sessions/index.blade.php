@@ -15,7 +15,7 @@
             <p class="text-xs text-slate-500">Online Now</p>
         </div>
         <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
-            <p class="text-2xl font-bold text-violet-500">{{ $stats['today_logins'] }}</p>
+            <p class="text-2xl font-bold text-[#00A1AA]">{{ $stats['today_logins'] }}</p>
             <p class="text-xs text-slate-500">Today's Logins</p>
         </div>
         <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
@@ -40,7 +40,7 @@
                     <span class="text-sm text-slate-500">days</span>
                 </div>
             </div>
-            <button type="submit" class="px-4 py-2 bg-slate-600 text-white text-sm font-medium rounded-lg hover:bg-slate-700 transition-colors">Save Settings</button>
+            <button type="submit" class="px-4 py-2 bg-[#00A1AA] text-white text-sm font-semibold rounded-lg hover:bg-[#008C94] transition-colors cursor-pointer">Save Settings</button>
             <form method="POST" action="{{ route('admin.sessions.cleanup') }}" class="inline">
                 @csrf
                 <button type="submit" class="px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-lg hover:bg-amber-700 transition-colors">Run Cleanup Now</button>

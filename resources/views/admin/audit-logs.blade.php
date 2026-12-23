@@ -10,20 +10,20 @@
     <form method="GET" action="{{ route('admin.audit-logs.index') }}"
           class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <select name="action" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            <select name="action" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-[#00A1AA] focus:outline-none">
                 <option value="">All Actions</option>
                 @foreach($actions as $action)
                 <option value="{{ $action }}" {{ request('action') === $action ? 'selected' : '' }}>{{ ucfirst($action) }}</option>
                 @endforeach
             </select>
             <input type="text" name="type" value="{{ request('type') }}" placeholder="Entity type (User, Token...)"
-                   class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                   class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-[#00A1AA] focus:outline-none">
             <input type="date" name="from" value="{{ request('from') }}"
-                   class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                   class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-[#00A1AA] focus:outline-none">
             <div class="flex gap-2">
                 <input type="date" name="to" value="{{ request('to') }}"
-                       class="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                <button type="submit" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium">Filter</button>
+                       class="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:ring-2 focus:ring-[#00A1AA] focus:outline-none">
+                <button type="submit" class="px-3 py-2 bg-[#00A1AA] hover:bg-[#008C94] text-white rounded-lg text-sm font-medium">Filter</button>
             </div>
         </div>
     </form>
@@ -45,7 +45,7 @@
                 'created'   => 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
                 'updated'   => 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
                 'deleted'   => 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-                'restored'  => 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
+                'restored'  => 'bg-[#E6F6F7] text-[#003D43] dark:bg-[#00A1AA]/30 dark:text-[#4DD8E0]',
                 'exported'  => 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
                 default     => 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-400',
             };
@@ -67,7 +67,7 @@
                         </p>
                     </div>
                     @if($log->old_values || $log->new_values)
-                    <button @click="open = !open" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline shrink-0">
+                    <button @click="open = !open" class="text-xs text-[#00757C] dark:text-[#4DD8E0] hover:underline shrink-0">
                         <span x-text="open ? 'Hide diff' : 'Show diff'"></span>
                     </button>
                     @endif

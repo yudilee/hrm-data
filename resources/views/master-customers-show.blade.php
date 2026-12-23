@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', ($customer->name ?: 'Customer Detail') . ' - Dealership MasterData Hub Data System')
+@section('title', ($customer->name ?: 'Customer Detail') . ' - HRM Master Data Hub')
 
 @section('breadcrumb')
 <x-ui.breadcrumb :items="[
@@ -16,11 +16,11 @@
         <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div class="space-y-4">
                 <div class="flex items-center gap-4">
-                    <a href="{{ route('master-customers.index') }}" class="inline-flex items-center text-xs font-semibold text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors mr-2">
+                    <a href="{{ route('master-customers.index') }}" class="inline-flex items-center text-xs font-semibold text-slate-500 hover:text-[#003D43] dark:hover:text-[#4DD8E0] transition-colors mr-2">
                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
                         Back
                     </a>
-                    <span class="inline-flex items-center rounded-xl bg-indigo-50 dark:bg-indigo-900/30 px-3 py-1 text-xs font-bold text-indigo-700 dark:text-indigo-400 ring-1 ring-inset ring-indigo-600/20 dark:ring-indigo-500/30 uppercase tracking-widest">
+                    <span class="inline-flex items-center rounded-xl bg-[#E6F6F7] dark:bg-[#00A1AA]/20 px-3 py-1 text-xs font-bold text-[#003D43] dark:text-[#4DD8E0] ring-1 ring-inset ring-[#00A1AA]/30 uppercase tracking-widest">
                         Customer Profile
                     </span>
                     <span class="h-4 w-px bg-gray-200 dark:bg-slate-700"></span>
@@ -30,24 +30,26 @@
                     @endif
                 </div>
                 <div>
-                    <h1 class="text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">{{ $customer->title ?: '' }} {{ $customer->name ?: '(No Name)' }}</h1>
+                    <h1 class="text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">{{ $customer->title ?: '' }} {{ $customer->name ?: ($customer->company_name ?: '(No Name)') }}</h1>
                     <p class="mt-2 text-xl text-gray-500 dark:text-slate-400 font-medium">{{ $customer->company_name ?: 'Private Individual' }}</p>
                 </div>
             </div>
 
-            <div class="flex flex-wrap gap-3">
-                <button class="inline-flex items-center justify-center gap-2 rounded-2xl bg-white dark:bg-slate-800 px-6 py-4 text-sm font-bold text-gray-700 dark:text-slate-300 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition-all">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                    </svg>
-                    Edit Profile
-                </button>
-                <button class="inline-flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-6 py-4 text-sm font-bold text-white shadow-xl shadow-indigo-200 dark:shadow-none hover:bg-indigo-500 transition-all active:scale-95">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                    </svg>
-                    Register New Vehicle
-                </button>
+            <div class="flex flex-wrap items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-[#E6F6F7] dark:bg-[#00A1AA]/15 px-3.5 py-2 text-xs font-bold text-[#003D43] dark:text-[#4DD8E0] border border-[#00A1AA]/25">
+                    <span class="w-2 h-2 rounded-full bg-[#00A1AA]"></span>
+                    Pre-Odoo Archive Record (Read-Only)
+                </span>
+                @php
+                    $firstVehicleWithVin = $customer->vehicles->first(fn($v) => !empty($v->chassis_no));
+                @endphp
+                @if($firstVehicleWithVin)
+                <a href="{{ route('service-history.index', ['chasn' => $firstVehicleWithVin->chassis_no]) }}"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#00A1AA] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#00A1AA]/25 hover:bg-[#008C94] transition-all active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    View Service History
+                </a>
+                @endif
             </div>
         </div>
         <!-- Abstract Background Shape -->
@@ -80,7 +82,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-y-8 gap-x-12">
                         <div class="space-y-1">
                             <label class="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest">Email Address</label>
-                            <p class="text-lg font-bold text-indigo-600 dark:text-indigo-400">{{ $customer->email ?: '-' }}</p>
+                            <p class="text-lg font-bold text-[#00A1AA] dark:text-[#4DD8E0]">{{ $customer->email ?: '-' }}</p>
                         </div>
                         <div class="space-y-1">
                             <label class="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest">System ID</label>
@@ -106,32 +108,39 @@
                 </div>
             </div>
 
+                <div class="rounded-2xl bg-white dark:bg-[#1A1D20] p-6 sm:p-8 shadow-xs border border-[#DCE7E9] dark:border-[#2D3238]">
+                <h3 class="text-lg font-bold text-[#003D43] dark:text-white mb-5">Owned Vehicles ({{ $customer->vehicles->count() }})</h3>
                 @if($customer->vehicles->count() > 0)
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     @foreach($customer->vehicles as $vehicle)
-                    <a href="{{ route('master-vehicles.show', $vehicle->id) }}" class="flex items-center justify-between p-6 rounded-2xl bg-gray-50 dark:bg-slate-900 border border-gray-100 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 hover:border-indigo-300 dark:hover:border-indigo-500 hover:shadow-xl dark:shadow-none hover:shadow-indigo-100 transition-all group">
-                        <div class="space-y-1">
-                            <p class="text-lg font-bold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">{{ $vehicle->registration_no ?: '(No Plate)' }}</p>
-                            <p class="text-sm text-gray-500 dark:text-slate-400 font-medium">{{ $vehicle->description ?: 'Unknown Model' }}</p>
-                            <div class="flex items-center gap-2 mt-2">
-                                <span class="text-[10px] font-mono font-bold text-gray-400 dark:text-slate-500 bg-white dark:bg-slate-800 px-1.5 py-0.5 rounded border border-gray-100 dark:border-slate-700">VIN: {{ substr($vehicle->chassis_no, 0, 8) }}...</span>
+                    <div class="p-5 rounded-2xl bg-[#F4F8F9]/60 dark:bg-[#001112]/50 border border-[#DCE7E9] dark:border-[#2D3238] hover:border-[#00A1AA] transition-all flex flex-col justify-between gap-3">
+                        <div>
+                            <a href="{{ route('master-vehicles.show', $vehicle->id) }}" class="text-lg font-bold text-[#003D43] dark:text-white hover:text-[#00A1AA] transition-colors">
+                                {{ $vehicle->registration_no ?: '(No Plate)' }}
+                            </a>
+                            <p class="text-sm text-slate-500 dark:text-slate-400 font-medium">{{ $vehicle->description ?: 'Unknown Model' }}</p>
+                            <div class="flex flex-wrap items-center gap-2 mt-2">
+                                <span class="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 bg-white dark:bg-[#1A1D20] px-1.5 py-0.5 rounded border border-[#DCE7E9] dark:border-[#2D3238]">{{ $vehicle->chassis_no ?: 'No VIN' }}</span>
                                 @if($vehicle->last_service_date)
-                                <span class="text-[10px] font-bold text-indigo-500 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-1.5 py-0.5 rounded border border-indigo-100 dark:border-indigo-800" title="Last Service Date">
-                                    <svg class="w-3 h-3 inline-block -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                <span class="text-[10px] font-bold text-[#003D43] dark:text-[#4DD8E0] bg-[#E6F6F7] dark:bg-[#00A1AA]/20 px-1.5 py-0.5 rounded">
                                     {{ $vehicle->last_service_date->format('M Y') }}
                                 </span>
                                 @endif
                             </div>
                         </div>
-                        <svg class="w-5 h-5 text-gray-300 group-hover:text-indigo-500 transform group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                        </svg>
-                    </a>
+                        <div class="flex flex-wrap gap-1.5 pt-2 border-t border-[#DCE7E9]/70 dark:border-[#2D3238]">
+                            <a href="{{ route('master-vehicles.show', $vehicle->id) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-[#1A1D20] border border-[#DCE7E9] dark:border-[#2D3238] text-slate-700 dark:text-slate-200 hover:bg-[#003D43] hover:text-white transition-colors">Profile</a>
+                            @if($vehicle->chassis_no)
+                            <a href="{{ route('service-history.index', ['chasn' => $vehicle->chassis_no]) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#E6F6F7] dark:bg-[#00A1AA]/20 text-[#003D43] dark:text-[#4DD8E0] hover:bg-[#00A1AA] hover:text-white transition-colors">History</a>
+                            <a href="{{ route('labour-search', ['chassis' => $vehicle->chassis_no]) }}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white transition-colors">Labour</a>
+                            @endif
+                        </div>
+                    </div>
                     @endforeach
                 </div>
                 @else
-                <div class="text-center py-12 rounded-2xl border-2 border-dashed border-gray-100 dark:border-slate-700">
-                    <p class="text-gray-400 dark:text-slate-500 italic">No vehicles registered to this customer.</p>
+                <div class="text-center py-10 rounded-2xl border-2 border-dashed border-[#DCE7E9] dark:border-[#2D3238]">
+                    <p class="text-slate-400 dark:text-slate-500 italic">No vehicles registered to this customer.</p>
                 </div>
                 @endif
             </div>
@@ -150,6 +159,10 @@
                     <span class="bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 text-xs font-bold px-3 py-1 rounded-full">{{ $customer->vehicleServiceHistories->count() }} Total Services</span>
                 </div>
 
+                <div class="mb-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-200">
+                    Walk-in placeholder DMS visits (e.g. <span class="font-mono font-semibold">C9999999</span>, <span class="font-mono font-semibold">W9999998</span>) are excluded from customer-level rollups. Lookup individual visits by chassis in <a href="{{ route('service-history.index') }}" class="font-bold underline hover:text-[#00A1AA]">Service History</a>.
+                </div>
+
                 <div class="space-y-4">
                     @forelse($customer->vehicleServiceHistories as $history)
                     <div class="flex items-start gap-6 p-6 rounded-2xl bg-gray-50 dark:bg-slate-900 border border-gray-100 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 transition-all group">
@@ -162,14 +175,14 @@
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-3">
                                     @if($history->vehicle_id)
-                                    <a href="{{ route('master-vehicles.show', $history->vehicle_id) }}?search={{ urlencode($history->CINVN) }}" class="text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 group" title="View on Vehicle Profile">
+                                    <a href="{{ route('master-vehicles.show', $history->vehicle_id) }}?search={{ urlencode($history->CINVN) }}" class="text-sm font-bold text-[#00757C] dark:text-[#4DD8E0] hover:underline flex items-center gap-1 group" title="View on Vehicle Profile">
                                         {{ $history->CINVN ?: 'No Invoice' }}
                                         <svg class="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                                     </a>
                                     @else
                                     <span class="text-sm font-bold text-gray-900 dark:text-white">{{ $history->CINVN ?: 'No Invoice' }}</span>
                                     @endif
-                                    <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider {{ str_starts_with($history->source, 'HRM') ? 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400' : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' }}">
+                                    <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider {{ str_starts_with($history->source, 'HRM') ? 'bg-[#E6F6F7] text-[#003D43] dark:bg-[#00A1AA]/30 dark:text-[#4DD8E0]' : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' }}">
                                         {{ $history->source }}
                                     </span>
                                 </div>
@@ -183,7 +196,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"></path>
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1"></path>
                                 </svg>
-                                <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">{{ $history->CNPOL }} ({{ $history->CHASN }})</span>
+                                <span class="text-xs font-bold text-[#00757C] dark:text-[#4DD8E0]">{{ $history->CNPOL }} ({{ $history->CHASN }})</span>
                             </div>
 
                             @if(count($history->labours) > 0)
@@ -212,37 +225,35 @@
         <!-- Sidebar Info: Stats & Activity -->
         <div class="space-y-8">
             <!-- Account Summary Card -->
-            <div class="rounded-2xl bg-indigo-900 p-8 text-white shadow-xl dark:shadow-none relative overflow-hidden">
+            <div class="rounded-2xl bg-gradient-to-br from-[#003D43] to-[#005B63] p-8 text-white shadow-xl dark:shadow-none relative overflow-hidden">
                 <div class="relative z-10">
-                    <h3 class="text-lg font-bold mb-6 text-indigo-200">Account Summary</h3>
+                    <h3 class="text-lg font-bold mb-6 text-[#B8F0F3]">Account Summary</h3>
                     <div class="space-y-6">
                         <div class="flex items-center justify-between">
-                            <span class="text-sm text-indigo-300 font-medium">Customer Since</span>
+                            <span class="text-sm text-white/75 font-medium">Customer Since</span>
                             <span class="text-sm font-bold text-white">{{ $customer->date_created ? $customer->date_created->format('d M Y') : 'Unknown' }}</span>
                         </div>
                         <div class="flex items-center justify-between">
-                            <span class="text-sm text-indigo-300 font-medium">Data Source</span>
+                            <span class="text-sm text-white/75 font-medium">Data Source</span>
                             <span class="text-sm font-bold text-white uppercase">{{ $customer->source ?: 'MASTER' }}</span>
                         </div>
-                        <div class="pt-6 border-t border-indigo-800">
-                            <div class="flex items-center text-emerald-400 gap-2 font-bold">
-                                <span class="relative flex h-3 w-3">
-                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                    <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                        <div class="pt-6 border-t border-white/15">
+                            <div class="flex items-center text-[#4DD8E0] gap-2 font-bold text-sm">
+                                <span class="relative flex h-2.5 w-2.5">
+                                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#00A1AA]"></span>
                                 </span>
-                                Account Active
+                                Pre-Odoo Archive Active
                             </div>
                         </div>
                     </div>
                 </div>
-                <!-- Abstract Shape -->
-                <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-indigo-700/50 rounded-full blur-3xl opacity-50"></div>
+                <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-[#00A1AA]/25 rounded-full blur-3xl opacity-70"></div>
             </div>
 
             <!-- Activity Log -->
-            <div class="rounded-2xl bg-white dark:bg-slate-800 p-8 shadow-sm ring-1 ring-gray-200 dark:ring-slate-700">
-                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-gray-400 dark:text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="rounded-2xl bg-white dark:bg-[#1A1D20] p-8 shadow-xs border border-[#DCE7E9] dark:border-[#2D3238]">
+                <h3 class="text-lg font-bold text-[#003D43] dark:text-white mb-6 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-[#00A1AA]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     Recent Activity
@@ -250,33 +261,14 @@
                 <div class="space-y-6">
                     <div class="flex gap-4">
                         <div class="flex flex-col items-center">
-                            <div class="w-3 h-3 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.4)]"></div>
-                            <div class="w-0.5 h-full bg-gray-100 dark:bg-slate-700"></div>
+                            <div class="w-3 h-3 rounded-full bg-[#00A1AA] shadow-[0_0_8px_rgba(0,161,170,0.45)]"></div>
+                            <div class="w-0.5 h-full bg-[#DCE7E9] dark:bg-[#2D3238]"></div>
                         </div>
                         <div class="pb-4">
-                            <p class="text-xs font-bold text-gray-900 dark:text-white">Record Initialized</p>
-                            <p class="text-[10px] text-gray-400 dark:text-slate-500 mt-1 uppercase tracking-wider">System Auto-Import • Mar 2026</p>
+                            <p class="text-xs font-bold text-slate-900 dark:text-white">Record Initialized</p>
+                            <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1 uppercase tracking-wider">Pre-Odoo DMS Archive</p>
                         </div>
                     </div>
-                </div>
-            </div>
-
-            <!-- Quick Actions -->
-            <div class="rounded-2xl bg-gray-50 dark:bg-slate-900/50 p-6 border border-gray-100 dark:border-slate-800">
-                <h4 class="text-xs font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest mb-4">Internal Actions</h4>
-                <div class="grid grid-cols-1 gap-1">
-                    <button class="flex items-center gap-3 p-3 text-sm font-semibold text-gray-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors w-full text-left">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
-                        </svg>
-                        Download PDF Report
-                    </button>
-                    <button class="flex items-center gap-3 p-3 text-sm font-semibold text-gray-600 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition-colors w-full text-left">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                        </svg>
-                        Flag for Review
-                    </button>
                 </div>
             </div>
         </div>
@@ -290,7 +282,7 @@
         try { rv = JSON.parse(localStorage.getItem('recently_viewed')) || []; } catch(e) {}
         rv = rv.filter(i => i.url !== window.location.pathname);
         rv.unshift({
-            name: '{{ addslashes($customer->name ?: "Customer " . $customer->id) }}',
+            name: '{{ addslashes($customer->name ?: ($customer->company_name ?: "Customer " . $customer->id)) }}',
             url: window.location.pathname,
             type: 'customer'
         });

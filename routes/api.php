@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\TokenRequestController;
-use App\Http\Controllers\Api\V1\MasterDataController;
 use App\Http\Controllers\Api\V2\AuthController;
 use App\Http\Controllers\Api\V2\CustomerController;
 use App\Http\Controllers\Api\V2\SearchController;
 use App\Http\Controllers\Api\V2\ServiceHistoryController;
+use App\Http\Controllers\Api\V2\SupersessionController;
 use App\Http\Controllers\Api\V2\SupplierController;
 use App\Http\Controllers\Api\V2\VehicleController;
 use App\Http\Controllers\LabourCodeController;
@@ -65,17 +65,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 });
 
 // ──────────────────────────────────────────────────────────────
-// Odoo Bridge API v1 (kept for backward compat)
-// ──────────────────────────────────────────────────────────────
-Route::middleware(['auth:sanctum', 'throttle:api'])->prefix('v1')->group(function () {
-    Route::get('/master/customers', [MasterDataController::class, 'customers']);
-    Route::get('/master/vehicles', [MasterDataController::class, 'vehicles']);
-    Route::get('/history/service-records', [MasterDataController::class, 'serviceRecords']);
-    Route::post('/sync/confirm', [MasterDataController::class, 'confirmSync']);
-});
-
-// ──────────────────────────────────────────────────────────────
-// Universal Read-Only API v2
+// Universal Read-Only API v2 (+ scoped custom labour codes write)
 // Rate-limited: 300/min for admin, 60/min for user
 // ──────────────────────────────────────────────────────────────
 Route::middleware(['auth:sanctum', 'throttle:api'])->prefix('v2')->group(function () {
@@ -109,10 +99,23 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->prefix('v2')->group(functio
         Route::get('/suppliers/{id}', [SupplierController::class, 'show']);
     });
 
-    // Labour Codes
+    // Labour Codes (Read)
     Route::middleware('ability:read:labour-codes,*')->group(function () {
         Route::get('/labour-codes', [App\Http\Controllers\Api\V2\LabourCodeController::class, 'index']);
         Route::get('/labour-codes/{id}', [App\Http\Controllers\Api\V2\LabourCodeController::class, 'show']);
+    });
+
+    // Custom Labour Codes (Write — scoped ability for Odoo Job Card users)
+    Route::middleware('ability:write:labour-codes,*')->group(function () {
+        Route::post('/labour-codes/custom', [App\Http\Controllers\Api\V2\LabourCodeController::class, 'storeCustom']);
+        Route::delete('/labour-codes/custom/{id}', [App\Http\Controllers\Api\V2\LabourCodeController::class, 'destroyCustom']);
+    });
+
+    // DCVI Part Supersessions (Read)
+    Route::middleware('ability:read:supersessions,*')->group(function () {
+        Route::get('/supersessions/autocomplete', [SupersessionController::class, 'autocomplete']);
+        Route::post('/supersessions/batch', [SupersessionController::class, 'batch']);
+        Route::get('/supersessions/{part}', [SupersessionController::class, 'show']);
     });
 
     // Global Search

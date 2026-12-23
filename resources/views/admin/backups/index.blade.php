@@ -21,7 +21,7 @@
                 <label class="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">Remark (optional)</label>
                 <input type="text" name="remark" placeholder="e.g. Before sync" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
             </div>
-            <button type="submit" class="px-6 py-2.5 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition-colors whitespace-nowrap">Create Backup</button>
+            <button type="submit" class="px-6 py-2.5 bg-[#00A1AA] text-white text-sm font-semibold rounded-lg hover:bg-[#008C94] transition-colors whitespace-nowrap cursor-pointer">Create Backup</button>
         </form>
     </div>
 

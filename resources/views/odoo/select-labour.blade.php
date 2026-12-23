@@ -9,7 +9,7 @@
         <div class="flex items-start justify-between flex-wrap gap-4">
             <div>
                 <div class="flex items-center gap-3 mb-2">
-                    <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center">
+                    <div class="w-10 h-10 bg-gradient-to-br from-[#00A1AA] to-[#00A1AA] rounded-xl flex items-center justify-center">
                         <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
                     </div>
                     <div>
@@ -19,7 +19,7 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <span class="px-3 py-1 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 rounded-full text-xs font-semibold">
+                <span class="px-3 py-1 bg-[#E6F6F7] dark:bg-[#00A1AA]/30 text-[#003D43] dark:text-[#4DD8E0] rounded-full text-xs font-semibold">
                     From Odoo
                 </span>
             </div>
@@ -96,24 +96,24 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     </div>
                     <input type="text" x-model="search" placeholder="Filter codes..."
-                        class="pl-9 pr-4 py-2 w-64 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-900 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all">
+                        class="pl-9 pr-4 py-2 w-64 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-900 text-sm focus:ring-2 focus:ring-[#00A1AA] focus:border-[#00A1AA] transition-all">
                 </div>
 
                 {{-- Select All / None --}}
                 <div class="flex items-center gap-2">
-                    <button type="button" @click="selectAll()" class="px-3 py-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-lg transition-colors">Select All</button>
+                    <button type="button" @click="selectAll()" class="px-3 py-1.5 text-xs font-semibold text-[#00757C] dark:text-[#4DD8E0] hover:bg-[#E6F6F7] dark:hover:bg-[#00A1AA]/20 rounded-lg transition-colors">Select All</button>
                     <button type="button" @click="selectNone()" class="px-3 py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">Clear All</button>
                 </div>
             </div>
 
             <div class="flex items-center gap-4">
                 <div class="text-sm text-slate-500 dark:text-slate-400">
-                    <span x-text="selectedCount" class="font-bold text-indigo-600 dark:text-indigo-400"></span>
+                    <span x-text="selectedCount" class="font-bold text-[#00757C] dark:text-[#4DD8E0]"></span>
                     of <span class="font-semibold">{{ $allCodes->count() }}</span> selected
                 </div>
                 <button type="submit" :disabled="selectedCount === 0 || submitting"
-                    :class="selectedCount === 0 ? 'opacity-50 cursor-not-allowed' : 'hover:from-indigo-700 hover:to-purple-700 shadow-lg shadow-indigo-500/25'"
-                    class="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold rounded-xl text-sm transition-all flex items-center gap-2">
+                    :class="selectedCount === 0 ? 'opacity-50 cursor-not-allowed' : 'hover:from-[#008C94] hover:to-[#008C94] shadow-lg shadow-[#00A1AA]/25'"
+                    class="px-6 py-2.5 bg-gradient-to-r from-[#00A1AA] to-[#00A1AA] text-white font-semibold rounded-xl text-sm transition-all flex items-center gap-2">
                     <svg x-show="submitting" class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                     <span x-text="submitting ? 'Sending to Odoo...' : 'Send to Odoo'"></span>
                     <svg x-show="!submitting" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
@@ -130,8 +130,8 @@
                 <div class="px-6 py-4 bg-gradient-to-r from-slate-50 to-white dark:from-slate-800 dark:to-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between cursor-pointer group/header"
                      @click="toggleCollapse('{{ addslashes($groupName) }}')">
                     <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg flex items-center justify-center group-hover/header:bg-indigo-200 transition-colors">
-                            <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400 transition-transform duration-200" 
+                        <div class="w-8 h-8 bg-[#E6F6F7] dark:bg-[#00A1AA]/30 rounded-lg flex items-center justify-center group-hover/header:bg-[#B8F0F3] transition-colors">
+                            <svg class="w-4 h-4 text-[#00757C] dark:text-[#4DD8E0] transition-transform duration-200" 
                                  :class="isCollapsed('{{ addslashes($groupName) }}') ? '-rotate-90' : ''"
                                  fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                         </div>
@@ -142,7 +142,7 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <button type="button" @click.stop="selectGroup('{{ addslashes($groupName) }}')"
-                            class="px-3 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-lg transition-colors">
+                            class="px-3 py-1 text-xs font-semibold text-[#00757C] dark:text-[#4DD8E0] hover:bg-[#E6F6F7] dark:hover:bg-[#00A1AA]/20 rounded-lg transition-colors">
                             Select Group
                         </button>
                     </div>
@@ -155,10 +155,10 @@
                            class="flex items-center gap-4 px-6 py-3 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors cursor-pointer group">
                         <input type="checkbox" name="selected_codes[]" value="{{ $code->id }}"
                             x-model="selected"
-                            class="w-5 h-5 rounded-md border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500 dark:bg-slate-800 transition-colors">
+                            class="w-5 h-5 rounded-md border-slate-300 dark:border-slate-600 text-[#00757C] focus:ring-[#00A1AA] dark:bg-slate-800 transition-colors">
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-2">
-                                <span class="text-sm font-mono font-bold text-indigo-600 dark:text-indigo-400">{{ $code->code }}</span>
+                                <span class="text-sm font-mono font-bold text-[#00757C] dark:text-[#4DD8E0]">{{ $code->code }}</span>
                                 @if($code->labour_key)
                                 <span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 rounded text-[10px] font-mono">{{ $code->labour_key }}</span>
                                 @endif
@@ -182,8 +182,8 @@
         <div x-show="selectedCount > 0" x-transition
             class="sticky bottom-4 mt-6 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-4 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-indigo-100 dark:bg-indigo-900/30 rounded-xl flex items-center justify-center">
-                    <span class="text-lg font-bold text-indigo-600 dark:text-indigo-400" x-text="selectedCount"></span>
+                <div class="w-10 h-10 bg-[#E6F6F7] dark:bg-[#00A1AA]/30 rounded-xl flex items-center justify-center">
+                    <span class="text-lg font-bold text-[#00757C] dark:text-[#4DD8E0]" x-text="selectedCount"></span>
                 </div>
                 <div>
                     <p class="text-sm font-semibold text-slate-900 dark:text-white">Labour codes selected</p>
@@ -191,7 +191,7 @@
                 </div>
             </div>
             <button type="submit" :disabled="submitting"
-                class="px-8 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold rounded-xl text-sm transition-all shadow-lg shadow-indigo-500/25 flex items-center gap-2">
+                class="px-8 py-3 bg-gradient-to-r from-[#00A1AA] to-[#00A1AA] hover:from-[#008C94] hover:to-[#008C94] text-white font-bold rounded-xl text-sm transition-all shadow-lg shadow-[#00A1AA]/25 flex items-center gap-2">
                 <svg x-show="submitting" class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                 <span x-text="submitting ? 'Sending...' : 'Confirm & Send to Odoo'"></span>
             </button>

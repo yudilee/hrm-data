@@ -22,6 +22,8 @@ class ApiTokenController extends Controller
         'read:service-histories' => 'Read Service Histories — list and view service records with labours & parts',
         'read:suppliers' => 'Read Suppliers — list and view master supplier records',
         'read:labour-codes' => 'Read Labour Codes — search and view labour code catalogue',
+        'write:labour-codes' => 'Write Custom Labour Codes — add custom labour codes by 6-char chassis prefix',
+        'read:supersessions' => 'Read Part Supersessions — query DCVI part supersession chains and families',
         'search' => 'Global Search — cross-entity search endpoint',
         '*' => 'Full Access — all current and future abilities',
     ];

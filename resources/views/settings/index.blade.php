@@ -23,8 +23,8 @@
 
         <div class="px-6 py-5 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-violet-100 dark:bg-violet-900/30 rounded-lg flex items-center justify-center">
-                    <svg class="w-5 h-5 text-violet-600 dark:text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-10 h-10 bg-[#E6F6F7] dark:bg-[#00A1AA]/20 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-[#00757C] dark:text-[#4DD8E0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                     </svg>
                 </div>
@@ -37,7 +37,7 @@
             <span class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider"
                   :class="{
                     'bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-400': status === 'idle',
-                    'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300 animate-pulse': status === 'running',
+                    'bg-[#E6F6F7] text-[#003D43] dark:bg-[#00A1AA]/25 dark:text-[#4DD8E0] animate-pulse': status === 'running',
                     'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300': status === 'success',
                     'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300': status === 'error',
                   }"
@@ -47,13 +47,13 @@
         <div class="px-6 py-5 space-y-4">
 
             {{-- Info block --}}
-            <div class="flex gap-3 p-3 bg-violet-50 dark:bg-violet-900/20 border border-violet-100 dark:border-violet-900/30 rounded-lg text-xs text-violet-700 dark:text-violet-300">
+            <div class="flex gap-3 p-3 bg-[#E6F6F7]/70 dark:bg-[#00A1AA]/10 border border-[#00A1AA]/25 rounded-lg text-xs text-[#003D43] dark:text-[#4DD8E0]">
                 <svg class="w-4 h-4 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
                 </svg>
                 <div>
-                    This will <strong>truncate</strong> the <code class="bg-violet-100 dark:bg-violet-900 px-1 rounded font-mono">labour_codes</code> table then re-read every
-                    <code class="bg-violet-100 dark:bg-violet-900 px-1 rounded font-mono">Data Operation DMS *.xls</code> file and re-insert all rows.
+                    This will <strong>truncate</strong> the <code class="bg-white/70 dark:bg-[#00A1AA]/20 px-1 rounded font-mono">labour_codes</code> table then re-read every
+                    <code class="bg-white/70 dark:bg-[#00A1AA]/20 px-1 rounded font-mono">Data Operation DMS *.xls</code> file and re-insert all rows.
                     The process may take <strong>1–3 minutes</strong> depending on file count.
                 </div>
             </div>
@@ -66,10 +66,10 @@
 
             {{-- Run button --}}
             <button @click="run()" :disabled="running"
-                class="w-full py-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                class="w-full py-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                 :class="running
-                    ? 'bg-violet-100 text-violet-500 dark:bg-violet-900/30 dark:text-violet-400'
-                    : 'bg-violet-600 text-white hover:bg-violet-700 shadow-lg shadow-violet-200 dark:shadow-none'">
+                    ? 'bg-[#E6F6F7] text-[#00757C] dark:bg-[#00A1AA]/20 dark:text-[#4DD8E0]'
+                    : 'bg-[#00A1AA] text-white hover:bg-[#008C94] shadow-lg shadow-[#00A1AA]/20 dark:shadow-none'">
                 <svg :class="running ? 'animate-spin' : ''" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
@@ -77,7 +77,7 @@
             </button>
 
             {{-- Elapsed timer --}}
-            <div x-show="running" x-cloak class="text-center text-xs text-violet-500 dark:text-violet-400" x-text="'Elapsed: ' + elapsed + 's'"></div>
+            <div x-show="running" x-cloak class="text-center text-xs text-[#00757C] dark:text-[#4DD8E0]" x-text="'Elapsed: ' + elapsed + 's'"></div>
 
             {{-- Log output --}}
             <div x-show="log" x-cloak
@@ -109,14 +109,29 @@
         </div>
 
         <div class="px-6 py-5 space-y-3">
+            @php $archiveFrozen = (bool) config('archive.frozen', true); @endphp
             <div class="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-100 dark:border-red-900/30">
-                <p class="text-sm text-red-800 dark:text-red-300 font-medium">Clear All Local Data</p>
-                <p class="text-xs text-red-600 dark:text-red-400/80 mt-1">This will permanently delete all local journal entries and lines. This action cannot be undone.</p>
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-sm text-red-800 dark:text-red-300 font-medium">Clear Pre-Odoo Archive Data</p>
+                    @if($archiveFrozen)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#003D43] text-[#4DD8E0]">Locked</span>
+                    @endif
+                </div>
+                <p class="text-xs text-red-600 dark:text-red-400/80 mt-1">
+                    @if($archiveFrozen)
+                        Disabled while <code>ARCHIVE_FROZEN=true</code>. Pre-Odoo Archive data (through 31 Oct 2026) is protected server-side.
+                    @else
+                        This will permanently delete local archive tables. This action cannot be undone.
+                    @endif
+                </p>
 
                 <div class="mt-4">
+                    @if($archiveFrozen)
+                        <button type="button" disabled class="inline-block px-4 py-2 bg-slate-300 dark:bg-slate-700 text-slate-500 dark:text-slate-400 text-xs font-semibold rounded-lg cursor-not-allowed">Empty Database Locked</button>
+                    @else
                     <x-ui.confirm-modal
                         title="Empty Database"
-                        message="Are you sure you want to permanently delete all journal entries and lines? This action cannot be undone."
+                        message="Are you sure you want to permanently delete Pre-Odoo Archive records? This action cannot be undone."
                         confirmText="Yes, Empty Database"
                         formAction="{{ route('settings.empty-database') }}"
                         formMethod="POST"
@@ -128,6 +143,7 @@
                             <input type="hidden" name="confirm" value="yes">
                         </x-slot>
                     </x-ui.confirm-modal>
+                    @endif
                 </div>
             </div>
         </div>

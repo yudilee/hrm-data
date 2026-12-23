@@ -3,7 +3,7 @@
     x-show="open && !dismissed"
     x-cloak
     x-transition
-    class="relative rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-purple-600 p-6 mb-6 text-white overflow-hidden shadow-xl"
+    class="relative rounded-2xl bg-gradient-to-br from-[#003D43] via-[#00757C] to-[#00A1AA] p-6 mb-6 text-white overflow-hidden shadow-xl"
 >
     {{-- Background decoration --}}
     <div class="absolute inset-0 opacity-10">

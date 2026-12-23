@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Master Suppliers - Dealership MasterData Hub')
+@section('title', 'Master Suppliers - HRM Master Data Hub')
 
 @section('breadcrumb')
 <li class="inline-flex items-center">
@@ -41,11 +41,11 @@
                         <div class="my-1 border-t border-gray-100 dark:border-slate-700"></div>
                         
                         <div class="px-4 py-1.5">
-                            <span class="text-xs font-bold text-violet-500 uppercase tracking-wider">Odoo ERP</span>
+                            <span class="text-xs font-bold text-[#00A1AA] uppercase tracking-wider">Odoo ERP</span>
                         </div>
                         
-                        <a href="{{ route('export.odoo-suppliers', request()->except('format')) }}" class="group flex items-center px-4 py-2.5 text-sm text-gray-700 dark:text-slate-300 hover:bg-violet-50 dark:hover:bg-violet-900/20 hover:text-violet-700 dark:hover:text-violet-300 transition-colors">
-                            <svg class="w-4 h-4 mr-3 text-violet-400 group-hover:text-violet-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"/></svg>
+                        <a href="{{ route('export.odoo-suppliers', request()->except('format')) }}" class="group flex items-center px-4 py-2.5 text-sm text-gray-700 dark:text-slate-300 hover:bg-[#E6F6F7] dark:hover:bg-[#00A1AA]/20 hover:text-[#003D43] dark:hover:text-[#4DD8E0] transition-colors">
+                            <svg class="w-4 h-4 mr-3 text-[#4DD8E0] group-hover:text-[#003D43] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"/></svg>
                             Standard Format
                         </a>
                     </div>
@@ -61,7 +61,7 @@
                     </svg>
                 </div>
                 <input type="text" name="search" id="search" value="{{ request('search') }}"
-                    class="block w-full pl-11 rounded-xl border-0 py-3.5 px-4 text-gray-900 dark:text-white bg-white dark:bg-slate-900 ring-1 ring-inset ring-gray-300 dark:ring-slate-700 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm transition-all"
+                    class="block w-full pl-11 rounded-xl border-0 py-3.5 px-4 text-gray-900 dark:text-white bg-white dark:bg-slate-900 ring-1 ring-inset ring-gray-300 dark:ring-slate-700 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-[#00A1AA] sm:text-sm transition-all"
                     placeholder="Search by name, code, city, or contact...">
                 @if(request('search'))
                 <a href="{{ route('master-suppliers.index') }}" class="absolute right-4 top-3.5 text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300">
@@ -71,7 +71,7 @@
                 </a>
                 @endif
             </div>
-            <button type="submit" class="inline-flex justify-center items-center rounded-xl bg-gray-900 dark:bg-indigo-600 px-8 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-gray-800 dark:hover:bg-indigo-500 transition-all">
+            <button type="submit" class="inline-flex justify-center items-center rounded-xl bg-[#00A1AA] px-8 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[#008C94] cursor-pointer transition-all">
                 Search
             </button>
         </form>
@@ -101,14 +101,14 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100 dark:divide-slate-700">
                         @forelse($suppliers as $supplier)
-                        <tr class="hover:bg-indigo-50/30 dark:hover:bg-indigo-900/10 cursor-pointer transition-colors group"
+                        <tr class="hover:bg-[#E6F6F7]/30 dark:hover:bg-[#00A1AA]/10 cursor-pointer transition-colors group"
                             @click="selected = {{ $supplier->toJson() }}"
-                            :class="selected && selected.id == {{ $supplier->id }} ? 'bg-indigo-50/50 dark:bg-indigo-900/20' : ''"
+                            :class="selected && selected.id == {{ $supplier->id }} ? 'bg-[#E6F6F7]/50 dark:bg-[#00A1AA]/20' : ''"
                         >
                             <td class="px-8 py-4">
                                 <div class="flex flex-col">
                                     <span class="font-bold text-gray-900 dark:text-white">{{ $supplier->name }}</span>
-                                    <span class="text-[10px] font-mono text-indigo-500 dark:text-indigo-400 font-semibold tracking-widest mt-0.5">{{ $supplier->code }}</span>
+                                    <span class="text-[10px] font-mono text-[#00A1AA] dark:text-[#4DD8E0] font-semibold tracking-widest mt-0.5">{{ $supplier->code }}</span>
                                 </div>
                             </td>
                             <td class="px-4 py-4 text-gray-600 dark:text-slate-300">{{ $supplier->city ?: '-' }}</td>
@@ -137,7 +137,7 @@
                             <input type="hidden" name="{{ $k }}" value="{{ $v }}">
                         @endforeach
                         <label class="text-sm text-gray-500 dark:text-slate-400">Show</label>
-                        <select name="per_page" onchange="this.form.submit()" class="rounded-lg border-0 py-1.5 px-3 text-sm text-gray-700 dark:text-white bg-white dark:bg-slate-800 ring-1 ring-gray-200 dark:ring-slate-700 focus:ring-2 focus:ring-indigo-500">
+                        <select name="per_page" onchange="this.form.submit()" class="rounded-lg border-0 py-1.5 px-3 text-sm text-gray-700 dark:text-white bg-white dark:bg-slate-800 ring-1 ring-gray-200 dark:ring-slate-700 focus:ring-2 focus:ring-[#00A1AA]">
                             @foreach([25, 50, 100, 200] as $pp)
                                 <option value="{{ $pp }}" {{ $perPage == $pp ? 'selected' : '' }}>{{ $pp }}</option>
                             @endforeach
@@ -156,7 +156,7 @@
 
                         @foreach($suppliers->getUrlRange(max(1,$suppliers->currentPage()-2), min($suppliers->lastPage(),$suppliers->currentPage()+2)) as $page => $url)
                             @if($page == $suppliers->currentPage())
-                                <span class="px-3 py-1.5 rounded-lg text-sm font-bold bg-indigo-600 text-white">{{ $page }}</span>
+                                <span class="px-3 py-1.5 rounded-lg text-sm font-bold bg-[#00A1AA] text-white">{{ $page }}</span>
                             @else
                                 <a href="{{ $url }}" class="px-3 py-1.5 rounded-lg text-sm text-gray-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors">{{ $page }}</a>
                             @endif
@@ -177,7 +177,7 @@
                         @endforeach
                         <label class="text-sm text-gray-500 dark:text-slate-400">Go to</label>
                         <input type="number" name="page" min="1" max="{{ $suppliers->lastPage() }}" value="{{ $suppliers->currentPage() }}"
-                            class="w-16 rounded-lg border-0 py-1.5 px-2 text-sm text-center text-gray-700 dark:text-white bg-white dark:bg-slate-800 ring-1 ring-gray-200 dark:ring-slate-700 focus:ring-2 focus:ring-indigo-500">
+                            class="w-16 rounded-lg border-0 py-1.5 px-2 text-sm text-center text-gray-700 dark:text-white bg-white dark:bg-slate-800 ring-1 ring-gray-200 dark:ring-slate-700 focus:ring-2 focus:ring-[#00A1AA]">
                         <button type="submit" class="px-3 py-1.5 rounded-lg text-sm bg-gray-900 dark:bg-slate-700 text-white hover:bg-gray-700 dark:hover:bg-slate-600 transition-colors">Go</button>
                         <span class="text-sm text-gray-400">/ {{ $suppliers->lastPage() }}</span>
                     </form>
@@ -198,8 +198,8 @@
                 <div class="p-8 pb-12 relative overflow-hidden bg-gradient-to-br from-slate-800 to-slate-950">
                     <div class="relative z-10">
                         <div class="flex items-center justify-between mb-4">
-                            <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 flex items-center justify-center border border-indigo-400/20">
-                                <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div class="w-12 h-12 rounded-2xl bg-[#00A1AA]/20 flex items-center justify-center border border-[#4DD8E0]/20">
+                                <svg class="w-6 h-6 text-[#4DD8E0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
                                 </svg>
                             </div>
@@ -210,9 +210,9 @@
                             </button>
                         </div>
                         <h3 class="text-xl font-bold truncate" x-text="selected?.name"></h3>
-                        <p class="text-indigo-400 text-xs font-mono mt-1 tracking-widest" x-text="'CODE: ' + selected?.code"></p>
+                        <p class="text-[#4DD8E0] text-xs font-mono mt-1 tracking-widest" x-text="'CODE: ' + selected?.code"></p>
                     </div>
-                    <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-indigo-500/10 rounded-full blur-3xl"></div>
+                    <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-[#00A1AA]/10 rounded-full blur-3xl"></div>
                 </div>
 
                 <div class="bg-white dark:bg-slate-800 rounded-t-3xl -mt-6 p-8 space-y-8 text-gray-900 dark:text-white min-h-[500px]">
@@ -230,13 +230,13 @@
                             <div class="space-y-2">
                                 <template x-if="selected?.phone">
                                     <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700">
-                                        <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 7.5V5z"></path></svg>
+                                        <svg class="w-4 h-4 text-[#00A1AA]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 7.5V5z"></path></svg>
                                         <span class="text-sm font-mono" x-text="selected?.phone"></span>
                                     </div>
                                 </template>
                                 <template x-if="selected?.email">
                                     <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700">
-                                        <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                                        <svg class="w-4 h-4 text-[#00A1AA]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                                         <span class="text-sm truncate" x-text="selected?.email"></span>
                                     </div>
                                 </template>
@@ -248,26 +248,26 @@
                             <div class="mt-2 p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700 space-y-1">
                                 <p class="text-sm text-gray-700 dark:text-slate-300 leading-relaxed" x-text="selected?.address_1"></p>
                                 <p class="text-sm text-gray-700 dark:text-slate-300" x-text="selected?.address_2" x-show="selected?.address_2"></p>
-                                <p class="text-sm font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider mt-2" x-text="selected?.city"></p>
+                                <p class="text-sm font-bold text-[#00757C] dark:text-[#4DD8E0] uppercase tracking-wider mt-2" x-text="selected?.city"></p>
                             </div>
                         </div>
 
                         <div class="pt-6 border-t border-slate-100 dark:border-slate-700">
                             <label class="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest block mb-3">Bank Settlement Info</label>
-                            <div class="bg-indigo-50 dark:bg-indigo-950/30 rounded-2xl p-5 border border-indigo-100 dark:border-indigo-900/50">
+                            <div class="bg-[#E6F6F7] dark:bg-[#002B30]/30 rounded-2xl p-5 border border-[#00A1AA]/30 dark:border-[#00A1AA]/50">
                                 <div class="flex items-center gap-3 mb-4">
-                                    <div class="p-2 rounded-lg bg-indigo-600 text-white">
+                                    <div class="p-2 rounded-lg bg-[#00A1AA] text-white">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
                                     </div>
                                     <div>
-                                        <p class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">Bank Name</p>
+                                        <p class="text-[10px] font-bold text-[#00757C] dark:text-[#4DD8E0] uppercase tracking-widest">Bank Name</p>
                                         <p class="text-sm font-bold text-slate-900 dark:text-white" x-text="selected?.bank_name || 'N/A'"></p>
                                     </div>
                                 </div>
                                 <div class="space-y-4">
                                     <div>
                                         <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">Account Number</p>
-                                        <p class="text-lg font-mono font-bold text-indigo-600 dark:text-indigo-400" x-text="selected?.bank_account_no || '-'"></p>
+                                        <p class="text-lg font-mono font-bold text-[#00757C] dark:text-[#4DD8E0]" x-text="selected?.bank_account_no || '-'"></p>
                                     </div>
                                     <div>
                                         <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">Account Name</p>

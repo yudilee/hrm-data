@@ -53,7 +53,7 @@ RUN cp -rp public /opt/public_backup
 
 # Install Python dependencies in an isolated virtualenv (PEP 668 safe)
 RUN python3 -m venv /opt/venv \
-    && /opt/venv/bin/pip install --no-cache-dir pandas openpyxl xlrd mysql-connector-python dbfread tqdm
+    && /opt/venv/bin/pip install --no-cache-dir pandas openpyxl xlrd mysql-connector-python dbfread tqdm pyxlsb
 ENV PATH="/opt/venv/bin:$PATH"
 
 EXPOSE 9000

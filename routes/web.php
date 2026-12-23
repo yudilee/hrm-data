@@ -20,9 +20,9 @@ use App\Http\Controllers\MasterSupplierController;
 use App\Http\Controllers\MasterVehicleController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OdooDashboardController;
-use App\Http\Controllers\OdooExportController;
 use App\Http\Controllers\ServiceHistoryController;
 use App\Http\Controllers\SettingController;
+use App\Http\Controllers\SupersessionController;
 use App\Http\Controllers\User\ApiTokenController;
 use App\Http\Controllers\Odoo\LabourSelectController;
 use App\Http\Controllers\Odoo\ServiceHistoryViewController;
@@ -61,8 +61,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/api/service-history/details', [ServiceHistoryController::class, 'details'])->name('service-history.details');
     Route::get('/web-api/labour-codes', [LabourCodeController::class, 'search'])->name('labour-codes.search');
 
-    // Labour Search
+    // Labour Search & Custom Labour Codes (by exact 6-char chassis prefix)
     Route::get('/labour-search', [LabourCodeController::class, 'searchPage'])->name('labour-search');
+    Route::post('/web-api/labour-codes/custom', [LabourCodeController::class, 'storeCustom'])->name('labour-codes.custom.store');
+
+    // DCVI Part Supersessions Lookup
+    Route::get('/supersessions', [SupersessionController::class, 'index'])->name('supersessions.index');
+    Route::match(['get', 'post'], '/supersessions/search', [SupersessionController::class, 'search'])->name('supersessions.search');
+    Route::get('/supersessions/autocomplete', [SupersessionController::class, 'autocomplete'])->name('supersessions.autocomplete');
+    Route::get('/supersessions/export', [SupersessionController::class, 'exportCsv'])->name('supersessions.export');
 
     // User API Tokens (Self-Service)
     Route::prefix('user')->name('user.')->group(function () {
@@ -84,25 +91,29 @@ Route::middleware('auth')->group(function () {
 
         // Import – all read from server folders, no file upload
         Route::get('/import', [ImportController::class, 'index'])->name('import.index');
-        Route::post('/import/customers', [ImportController::class, 'importCustomers'])->name('import.customers');
-        Route::post('/import/dms-customers', [ImportController::class, 'importDmsCustomers'])->name('import.dms-customers');
-        Route::post('/import/lvs-vehicles', [ImportController::class, 'importLvsVehicles'])->name('import.lvs-vehicles');
-        Route::post('/import/suppliers', [ImportController::class, 'importSuppliers'])->name('import.suppliers');
-        Route::post('/import/history', [ImportController::class, 'importHistory'])->name('import.history');
+        Route::middleware('archive.writable')->group(function () {
+            Route::post('/import/customers', [ImportController::class, 'importCustomers'])->name('import.customers');
+            Route::post('/import/dms-customers', [ImportController::class, 'importDmsCustomers'])->name('import.dms-customers');
+            Route::post('/import/lvs-vehicles', [ImportController::class, 'importLvsVehicles'])->name('import.lvs-vehicles');
+            Route::post('/import/suppliers', [ImportController::class, 'importSuppliers'])->name('import.suppliers');
+            Route::post('/import/history', [ImportController::class, 'importHistory'])->name('import.history');
+            Route::post('/import/smart-sync', [ImportController::class, 'smartSync'])->name('import.smart-sync');
+        });
         Route::post('/import/labour-codes', [ImportController::class, 'importLabourCodes'])->name('import.labour-codes');
-        Route::post('/import/smart-sync', [ImportController::class, 'smartSync'])->name('import.smart-sync');
         Route::get('/import/log', [ImportController::class, 'getImportLog'])->name('import.log');
         Route::get('/import/status', [ImportController::class, 'getImportStatus'])->name('import.status');
 
-        // Odoo Export – admin only
-        Route::get('/odoo-export', [OdooExportController::class, 'index'])->name('odoo-export.index');
-        Route::post('/odoo-export/contacts', [OdooExportController::class, 'exportContacts'])->name('odoo-export.contacts');
-        Route::get('/odoo-export/status', [OdooExportController::class, 'checkStatus'])->name('odoo-export.status');
+        // Custom Labour Code removal (admin only)
+        Route::delete('/web-api/labour-codes/custom/{id}', [LabourCodeController::class, 'destroyCustom'])->name('labour-codes.custom.destroy');
+
+        // DCVI Part Supersessions XLSB Import (admin only — active reference catalog)
+        Route::post('/supersessions/import', [SupersessionController::class, 'upload'])->name('supersessions.import');
+        Route::get('/supersessions/import/progress', [SupersessionController::class, 'progress'])->name('supersessions.import.progress');
 
         // Settings
         Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
         Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');
-        Route::post('/settings/empty-database', [SettingController::class, 'emptyDatabase'])->name('settings.empty-database');
+        Route::post('/settings/empty-database', [SettingController::class, 'emptyDatabase'])->middleware('archive.writable')->name('settings.empty-database');
         Route::post('/settings/rebuild-labour-codes', [SettingController::class, 'rebuildLabourCodes'])->name('settings.rebuild-labour-codes');
         Route::get('/settings/rebuild-status', [SettingController::class, 'rebuildStatus'])->name('settings.rebuild-status');
 
@@ -157,11 +168,6 @@ Route::middleware('auth')->group(function () {
             Route::get('token-requests', [TokenRequestController::class, 'index'])->name('token-requests.index');
             Route::post('token-requests/{tokenRequest}/approve', [TokenRequestController::class, 'approve'])->name('token-requests.approve');
             Route::post('token-requests/{tokenRequest}/reject', [TokenRequestController::class, 'reject'])->name('token-requests.reject');
-
-            // Odoo Settings (JSON API-style, admin only)
-            Route::post('settings/odoo/config', [SettingController::class, 'saveOdooConfig'])->name('settings.odoo.config');
-            Route::post('settings/odoo/test', [SettingController::class, 'testOdooConnection'])->name('settings.odoo.test');
-            Route::post('settings/odoo/schedule', [SettingController::class, 'saveSchedule'])->name('settings.odoo.schedule.save');
         });
     });
 });

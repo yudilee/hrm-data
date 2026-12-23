@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Models\MasterCustomer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class MasterCustomerController extends Controller
 {
@@ -84,6 +85,13 @@ class MasterCustomerController extends Controller
             $query->whereNotNull('telp_1')->where('telp_1', '!=', '');
         }
 
+        if ($request->filled('named_only') && $request->named_only === '1') {
+            $query->where(function ($q) {
+                $q->where(fn ($sub) => $sub->whereNotNull('name')->whereRaw("TRIM(name) != ''"))
+                    ->orWhere(fn ($sub) => $sub->whereNotNull('company_name')->whereRaw("TRIM(company_name) != ''"));
+            });
+        }
+
         if ($request->filled('visit_period')) {
             $years = (int) $request->visit_period;
             if (in_array($years, [1, 2, 3, 5])) {
@@ -128,6 +136,10 @@ class MasterCustomerController extends Controller
             $query->orderBy('vehicles_count', $sortDir);
         } elseif ($sortField === 'service_count') {
             $query->orderBy('service_count', $sortDir);
+        } elseif ($sortField === 'name') {
+            $displayExpr = "COALESCE(NULLIF(TRIM(name), ''), NULLIF(TRIM(company_name), ''))";
+            $query->orderByRaw("CASE WHEN {$displayExpr} IS NULL THEN 1 ELSE 0 END ASC")
+                ->orderByRaw("{$displayExpr} {$sortDir}");
         } else {
             $query->orderBy($sortField, $sortDir);
         }
@@ -148,11 +160,16 @@ class MasterCustomerController extends Controller
         // --- City dropdown values ---
         // Prioritize address_5 (usually City/Kabupaten) -> address_4 -> address_3
         // Filter out RT/RW and other street-level noise
-        $cities = MasterCustomer::selectRaw('COALESCE(NULLIF(address_5, ""), NULLIF(address_4, ""), address_3) as city')
+        $citiesQuery = MasterCustomer::selectRaw('COALESCE(NULLIF(address_5, ""), NULLIF(address_4, ""), address_3) as city')
             ->whereRaw('COALESCE(NULLIF(address_5, ""), NULLIF(address_4, ""), address_3) IS NOT NULL')
-            ->whereRaw('COALESCE(NULLIF(address_5, ""), NULLIF(address_4, ""), address_3) != ""')
-            // Exclude anything that looks like RT/RW or street detail (numbers/slashes/keywords)
-            ->whereRaw('COALESCE(NULLIF(address_5, ""), NULLIF(address_4, ""), address_3) NOT REGEXP "(^|[[:space:]/])(RT|RW|Rt|Rw|rt|rw)[[:space:].]?[0-9]|(^|[[:space:]])(BLOK|KAV|KM|GG|GANG|NO|JL|JALAN)\\b|[0-9]{2,}/[0-9]{2,}"')
+            ->whereRaw('COALESCE(NULLIF(address_5, ""), NULLIF(address_4, ""), address_3) != ""');
+
+        // Exclude anything that looks like RT/RW or street detail (numbers/slashes/keywords)
+        if (DB::getDriverName() !== 'sqlite') {
+            $citiesQuery->whereRaw('COALESCE(NULLIF(address_5, ""), NULLIF(address_4, ""), address_3) NOT REGEXP "(^|[[:space:]/])(RT|RW|Rt|Rw|rt|rw)[[:space:].]?[0-9]|(^|[[:space:]])(BLOK|KAV|KM|GG|GANG|NO|JL|JALAN)\\b|[0-9]{2,}/[0-9]{2,}"');
+        }
+
+        $cities = $citiesQuery
             ->distinct()
             ->orderByRaw('COALESCE(NULLIF(address_5, ""), NULLIF(address_4, ""), address_3)')
             ->pluck('city')

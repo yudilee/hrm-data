@@ -1,42 +1,40 @@
 @extends('layouts.app')
 
-@section('title', 'Vehicle History - Dealership MasterData Hub')
+@section('title', 'Service History')
 
 @section('breadcrumb')
-    <li class="inline-flex items-center">
-        <svg class="w-3 h-3 text-gray-400 mx-1" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
-        </svg>
-        <span class="text-sm font-medium text-gray-500">Vehicle History</span>
-    </li>
+<x-ui.breadcrumb :items="[['label' => 'Service History']]" />
 @endsection
 
 @section('content')
 <div x-data="vehicleHistory()" class="flex flex-col h-full space-y-4">
 
     <!-- Header & Search Controls -->
-    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-slate-700 p-4">
-        <div class="flex items-end justify-between">
-            <div class="flex items-center space-x-6">
+    <div class="bg-white dark:bg-[#1A1D20] rounded-2xl shadow-xs border border-[#DCE7E9] dark:border-[#2D3238] p-4 sm:p-5">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-end gap-4 flex-1">
                 <!-- Police No Input -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">Police No.</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Police No.</label>
                     <input type="text" x-model="searchQuery.cnpol" @keydown.enter="search()"
-                           class="w-48 bg-gray-50 dark:bg-slate-900 border border-gray-300 dark:border-slate-700 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block p-2.5" 
+                           class="w-full sm:w-48 bg-[#F4F8F9] dark:bg-[#001112] border border-[#DCE7E9] dark:border-[#2D3238] text-slate-900 dark:text-white text-sm font-mono uppercase rounded-xl focus:ring-2 focus:ring-[#00A1AA] focus:border-[#00A1AA] block p-2.5"
                            placeholder="e.g. L1934SB">
                 </div>
                 <!-- Chassis No Input -->
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1">Chassis No.</label>
+                <div class="flex-1 max-w-md">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Chassis No. (VIN)</label>
                     <input type="text" x-model="searchQuery.chasn" @keydown.enter="search()"
-                           class="w-64 bg-gray-50 dark:bg-slate-900 border border-gray-300 dark:border-slate-700 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block p-2.5" 
+                           class="w-full bg-[#F4F8F9] dark:bg-[#001112] border border-[#DCE7E9] dark:border-[#2D3238] text-slate-900 dark:text-white text-sm font-mono uppercase rounded-xl focus:ring-2 focus:ring-[#00A1AA] focus:border-[#00A1AA] block p-2.5"
                            placeholder="e.g. WDD1760442...">
                 </div>
             </div>
-            
-            <div class="flex space-x-3">
+
+            <div class="flex items-center gap-3">
+                <span class="hidden lg:inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#E6F6F7] dark:bg-[#00A1AA]/15 text-[#003D43] dark:text-[#4DD8E0]">
+                    Pre-Odoo Archive &mdash; Data as of 31 Oct 2026
+                </span>
                 <button @click="search()" :disabled="isLoading"
-                        class="text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-300 font-medium rounded-lg text-sm px-5 py-2.5 focus:outline-none flex items-center">
+                        class="text-white bg-[#00A1AA] hover:bg-[#008C94] focus:ring-4 focus:ring-[#00A1AA]/30 font-bold rounded-xl text-sm px-5 py-2.5 focus:outline-none flex items-center cursor-pointer transition-colors btn-press">
                     <span x-show="!isLoading">Check History</span>
                     <span x-show="isLoading" class="flex items-center">
                         <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
@@ -48,10 +46,28 @@
     </div>
 
     <!-- Error Alert -->
-    <div x-show="errorMessage" x-cloak class="p-4 bg-red-50 text-red-700 border border-red-200 rounded-lg text-sm font-medium" x-text="errorMessage"></div>
+    <div x-show="errorMessage" x-cloak class="p-4 bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 rounded-xl text-sm font-medium" x-text="errorMessage"></div>
 
     <!-- Summary (Top Grid) -->
-    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-slate-700 p-4" x-show="vehicleData">
+    <div class="bg-white dark:bg-[#1A1D20] rounded-2xl shadow-xs border border-[#DCE7E9] dark:border-[#2D3238] p-4 sm:p-5" x-show="vehicleData" x-cloak>
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-[#DCE7E9] dark:border-[#2D3238]">
+            <div>
+                <h2 class="text-sm font-black uppercase tracking-wider text-[#003D43] dark:text-white">Vehicle &amp; Owner Snapshot</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Showing <span class="font-bold" x-text="invoices.length"></span> pre-Odoo DMS visit(s)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <a x-show="vehicleData?.vehicle_id" :href="'/master-vehicles/' + vehicleData?.vehicle_id"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#E6F6F7] dark:bg-[#00A1AA]/20 text-[#003D43] dark:text-[#4DD8E0] hover:bg-[#00A1AA] hover:text-white transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    View Vehicle Profile
+                </a>
+                <a x-show="vehicleData?.CHASN" :href="'/labour-search?chassis=' + encodeURIComponent(vehicleData?.CHASN || '')"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    Lookup RTS Labour Codes
+                </a>
+            </div>
+        </div>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
             <!-- Vehicle Info -->
             <div class="space-y-3 col-span-2">
@@ -115,7 +131,7 @@
                 <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                 </div>
-                <input type="text" x-model="invoiceSearchTerm" class="block w-full pl-9 rounded-lg border-0 py-1.5 text-sm text-gray-900 dark:text-white bg-white dark:bg-slate-800 ring-1 ring-inset ring-gray-200 dark:ring-slate-700 placeholder:text-gray-400 focus:ring-2 focus:ring-indigo-600" placeholder="Search repairs or parts...">
+                <input type="text" x-model="invoiceSearchTerm" class="block w-full pl-9 rounded-lg border-0 py-1.5 text-sm text-gray-900 dark:text-white bg-white dark:bg-slate-800 ring-1 ring-inset ring-gray-200 dark:ring-slate-700 placeholder:text-gray-400 focus:ring-2 focus:ring-[#00A1AA]" placeholder="Search repairs or parts...">
             </div>
         </div>
         
@@ -142,9 +158,9 @@
                 </thead>
                 <tbody class="divide-y divide-gray-200 dark:divide-slate-700">
                     <template x-for="inv in filteredInvoices" :key="inv.id">
-                        <tr @click="loadDetails(inv)" 
-                            class="hover:bg-indigo-50 dark:hover:bg-indigo-900/30 cursor-pointer transition-colors"
-                            :class="{'bg-indigo-100 dark:bg-indigo-900/50': selectedInvoice?.id === inv.id, 'bg-white dark:bg-slate-800': selectedInvoice?.id !== inv.id}">
+                        <tr @click="loadDetails(inv)"
+                            class="hover:bg-[#E6F6F7]/60 dark:hover:bg-[#00A1AA]/15 cursor-pointer transition-colors"
+                            :class="{'bg-[#E6F6F7] dark:bg-[#00A1AA]/20': selectedInvoice?.id === inv.id, 'bg-white dark:bg-[#1A1D20]': selectedInvoice?.id !== inv.id}">
                             <td class="px-3 py-2 border-r border-gray-200 dark:border-slate-700 whitespace-nowrap font-bold text-gray-900 dark:text-white" x-text="inv.CJOBN"></td>
                             <td class="px-3 py-2 border-r border-gray-200 dark:border-slate-700 whitespace-nowrap">
                                 <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 ring-1 ring-inset ring-slate-200 dark:ring-slate-600" x-text="inv.source"></span>
@@ -156,7 +172,7 @@
                                 :class="inv.CHASN !== vehicleData?.CHASN ? 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 font-bold' : 'text-gray-500 dark:text-slate-400'" 
                                 x-text="inv.CHASN"></td>
                             <td class="px-3 py-2 border-r border-gray-200 dark:border-slate-700 whitespace-nowrap" x-text="inv.DRECV"></td>
-                            <td class="px-3 py-2 border-r border-gray-200 dark:border-slate-700 whitespace-nowrap text-indigo-600 dark:text-indigo-400 font-bold" x-text="inv.CINVN"></td>
+                            <td class="px-3 py-2 border-r border-gray-200 dark:border-slate-700 whitespace-nowrap text-[#00A1AA] dark:text-[#4DD8E0] font-bold" x-text="inv.CINVN"></td>
                             <td class="px-3 py-2 border-r border-gray-200 dark:border-slate-700 whitespace-nowrap" x-text="inv.DINVN"></td>
                             <td class="px-3 py-2 border-r border-gray-200 dark:border-slate-700 whitespace-nowrap text-right" x-text="formatCurrency(inv.ALBRS)"></td>
                             <td class="px-3 py-2 border-r border-gray-200 dark:border-slate-700 whitespace-nowrap text-right" x-text="formatCurrency(inv.ASPTS)"></td>
@@ -180,12 +196,12 @@
         <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-slate-700 flex flex-col overflow-hidden">
              <div class="p-2 border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900/50">
                  <h3 class="font-bold text-gray-800 dark:text-slate-200 text-sm">
-                    Labour Detail Invoice : <span class="text-indigo-600 dark:text-indigo-400" x-text="selectedInvoice?.CINVN"></span>
+                    Labour Detail Invoice : <span class="text-[#00757C] dark:text-[#4DD8E0]" x-text="selectedInvoice?.CINVN"></span>
                 </h3>
              </div>
              <div class="overflow-y-auto flex-1 relative">
                  <div x-show="isDetailsLoading" class="absolute inset-0 bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm flex items-center justify-center z-10">
-                    <svg class="animate-spin h-6 w-6 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    <svg class="animate-spin h-6 w-6 text-[#00757C] dark:text-[#4DD8E0]" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                  </div>
                  <table class="w-full text-xs text-left text-gray-600 dark:text-slate-400">
                     <thead class="text-xs text-gray-700 dark:text-slate-300 bg-white dark:bg-slate-800 sticky top-0 shadow-sm">
@@ -219,12 +235,12 @@
         <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-slate-700 flex flex-col overflow-hidden">
              <div class="p-2 border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900/50">
                  <h3 class="font-bold text-gray-800 dark:text-slate-200 text-sm">
-                    Sparepart Detail Invoice : <span class="text-indigo-600 dark:text-indigo-400" x-text="selectedInvoice?.CINVN"></span>
+                    Sparepart Detail Invoice : <span class="text-[#00757C] dark:text-[#4DD8E0]" x-text="selectedInvoice?.CINVN"></span>
                 </h3>
              </div>
              <div class="overflow-y-auto flex-1 relative">
                  <div x-show="isDetailsLoading" class="absolute inset-0 bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm flex items-center justify-center z-10">
-                    <svg class="animate-spin h-6 w-6 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    <svg class="animate-spin h-6 w-6 text-[#00757C] dark:text-[#4DD8E0]" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                  </div>
                  <table class="w-full text-xs text-left text-gray-600 dark:text-slate-400">
                     <thead class="text-xs text-gray-700 dark:text-slate-300 bg-white dark:bg-slate-800 sticky top-0 shadow-sm">
@@ -265,6 +281,16 @@
             searchQuery: {
                 cnpol: '',
                 chasn: ''
+            },
+            init() {
+                const params = new URLSearchParams(window.location.search);
+                const chasn = params.get('chasn') || params.get('chassis') || '';
+                const cnpol = params.get('cnpol') || '';
+                if (chasn) this.searchQuery.chasn = chasn.toUpperCase();
+                if (cnpol) this.searchQuery.cnpol = cnpol.toUpperCase();
+                if (this.searchQuery.chasn || this.searchQuery.cnpol) {
+                    this.search();
+                }
             },
             isLoading: false,
             errorMessage: '',
