@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('service_histories', function (Blueprint $table) {
+            $table->string('origin', 30)->default('dms_foxpro')->after('source');
+            $table->boolean('is_pre_odoo')->default(true)->after('origin');
+            $table->unique(['source', 'CJOBN', 'CINVN'], 'sh_source_jobn_cinvn_unique');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('service_histories', function (Blueprint $table) {
+            $table->dropUnique('sh_source_jobn_cinvn_unique');
+            $table->dropColumn(['origin', 'is_pre_odoo']);
+        });
+    }
+};

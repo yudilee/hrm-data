@@ -139,6 +139,7 @@ class ServiceHistoryViewController extends Controller
                 $labours = $h->labours;
                 $parts = $h->parts;
                 $maxRows = max($labours->count(), $parts->count(), 1);
+                $receiveDate = ($h->DRECV ?? $h->DINVN)?->format('d/m/Y') ?? '';
 
                 for ($i = 0; $i < $maxRows; $i++) {
                     $labour = $labours->get($i);
@@ -146,7 +147,7 @@ class ServiceHistoryViewController extends Controller
 
                     fputcsv($file, [
                         $i === 0 ? $h->CINVN : '',
-                        $i === 0 ? ($h->DRECV ? $h->DRECV->format('d/m/Y') : '') : '',
+                        $i === 0 ? ($h->DRECV ? $h->DRECV->format('d/m/Y') : $receiveDate) : '',
                         $i === 0 ? ($h->DINVN ? $h->DINVN->format('d/m/Y') : '') : '',
                         $i === 0 ? $h->EKMPOS : '',
                         $i === 0 ? '' : '',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V2;
 
 use App\Http\Controllers\Controller;
+use App\Services\ArchiveMetadata;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -56,6 +57,6 @@ class AuthController extends Controller
             'app' => config('app.name'),
             'version' => '2.0',
             'timestamp' => now()->toIso8601String(),
-        ]);
+        ] + app(ArchiveMetadata::class)->publicStatus());
     }
 }

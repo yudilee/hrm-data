@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Models\MasterCustomer;
+use App\Services\CustomerNormalizer;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -13,6 +14,8 @@ class LinkHistoryCommand extends Command
     protected $signature = 'rts:link-history';
 
     protected $description = 'Link service history records to global vehicle and customer records';
+
+    private int $placeholderPairsSkipped = 0;
 
     public function handle()
     {
@@ -31,6 +34,7 @@ class LinkHistoryCommand extends Command
             [
                 ['Histories linked to vehicles',  $vehicleLinked],
                 ['Histories linked to customers', $customerLinked],
+                ['Placeholder CCUST pairs skipped', $this->placeholderPairsSkipped],
                 ['Unlinked (no vehicle)',          DB::table('service_histories')->whereNull('vehicle_id')->where('CHASN', '!=', '')->count()],
                 ['Unlinked (no customer)',         DB::table('service_histories')->whereNull('customer_id')->whereNotNull('CCUST')->where('CCUST', '!=', '')->count()],
             ]
@@ -58,12 +62,30 @@ class LinkHistoryCommand extends Command
         }
 
         $this->info("Linking {$unlinked} service histories to vehicles...");
-        $affected = DB::update("
-            UPDATE service_histories sh
-            JOIN master_vehicles mv ON sh.CHASN = mv.chassis_no
-            SET sh.vehicle_id = mv.id
-            WHERE sh.vehicle_id IS NULL AND sh.CHASN != ''
-        ");
+
+        if (DB::connection()->getDriverName() === 'sqlite') {
+            // Portable fallback for the SQLite test database (production uses MySQL JOIN UPDATE).
+            $affected = 0;
+            DB::table('master_vehicles')
+                ->select('id', 'chassis_no')
+                ->whereNotNull('chassis_no')
+                ->orderBy('id')
+                ->chunkById(500, function ($vehicles) use (&$affected) {
+                    foreach ($vehicles as $vehicle) {
+                        $affected += DB::table('service_histories')
+                            ->whereNull('vehicle_id')
+                            ->where('CHASN', $vehicle->chassis_no)
+                            ->update(['vehicle_id' => $vehicle->id]);
+                    }
+                });
+        } else {
+            $affected = DB::update("
+                UPDATE service_histories sh
+                JOIN master_vehicles mv ON sh.CHASN = mv.chassis_no
+                SET sh.vehicle_id = mv.id
+                WHERE sh.vehicle_id IS NULL AND sh.CHASN != ''
+            ");
+        }
 
         $this->info("  ✓ Linked {$affected} histories to vehicles.");
 
@@ -106,7 +128,11 @@ class LinkHistoryCommand extends Command
                     : json_decode($customer->legacy_mappings, true) ?? [];
                 foreach ($mappings as $m) {
                     if (isset($m['branch'], $m['magic'])) {
-                        $key = $m['branch'].'|'.$m['magic'];
+                        $magic = (string) $m['magic'];
+                        if (app(CustomerNormalizer::class)->isPlaceholderCcust($magic)) {
+                            continue;
+                        }
+                        $key = $m['branch'].'|'.$magic;
                         $lookupMap[$key] = $customer->id;
                     }
                 }
@@ -126,6 +152,16 @@ class LinkHistoryCommand extends Command
         foreach ($unlinkedPairs as $pair) {
             $source = $pair->source;
             $rawCust = trim($pair->CCUST);
+
+            // Placeholder walk-in codes (C9999999, W9999998, ...) are not real
+            // customers and must never be linked. Cleanup is handled separately
+            // by rts:clean-placeholder-links.
+            if (app(CustomerNormalizer::class)->isPlaceholderCcust($rawCust)) {
+                $this->placeholderPairsSkipped++;
+                $bar->advance();
+
+                continue;
+            }
 
             // Fix: Only treat it as numeric magic if it's purely digits (or has leading zeros)
             // Do NOT strip letters, e.g. B0000011 should NOT become 11.

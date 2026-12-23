@@ -20,7 +20,7 @@ class ServiceHistory extends Model
         'ECITY', 'EPHON', 'ETYPE', 'DSTNK', 'EKMPOS',
         'ALBRS', 'ASPTS', 'ASSPS', 'ASUBS', 'AOTHS1', 'AOTHS2',
         'DISC', 'ATAXS', 'AMTRS', 'PTAX',
-        'customer_id', 'vehicle_id', 'source',
+        'customer_id', 'vehicle_id', 'source', 'origin', 'is_pre_odoo',
         'odoo_id', 'sync_status', 'last_synced_at',
     ];
 
@@ -28,6 +28,7 @@ class ServiceHistory extends Model
         'DRECV' => 'date',
         'DINVN' => 'date',
         'DSTNK' => 'date',
+        'is_pre_odoo' => 'boolean',
         'last_synced_at' => 'datetime',
     ];
 

@@ -105,6 +105,11 @@ class MasterCustomer extends Model
         return app(CustomerNormalizer::class)->normalizeName($name);
     }
 
+    public static function isPlaceholderCcust(?string $ccust): bool
+    {
+        return app(CustomerNormalizer::class)->isPlaceholderCcust($ccust);
+    }
+
     public static function canonicalPhone($phone)
     {
         return app(CustomerNormalizer::class)->canonicalPhone($phone);

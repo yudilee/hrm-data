@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\V2\ServiceHistoryResource;
 use App\Http\Resources\V2\VehicleResource;
 use App\Models\MasterVehicle;
+use App\Models\ServiceHistory;
 use Illuminate\Http\Request;
 
 class VehicleController extends Controller
@@ -78,6 +79,118 @@ class VehicleController extends Controller
             ->firstOrFail();
 
         return new VehicleResource($vehicle);
+    }
+
+    /**
+     * Outbound pre-Odoo archive history for one chassis (hrm-data → Odoo).
+     *
+     * Read-only lookup by chassis number. Returns DMS FoxPro visits with
+     * labours and parts, archive cutover metadata, and pagination meta.
+     * Odoo matches by chassis/default_code on its side; no Odoo sync here.
+     */
+    public function preOdooHistory(Request $request, string $chassis)
+    {
+        $normalized = strtoupper(trim($chassis));
+
+        $vehicle = MasterVehicle::with('customer')
+            ->where('chassis_no', $normalized)
+            ->first();
+
+        $query = ServiceHistory::query()
+            ->with(['labours', 'parts'])
+            ->where('CHASN', $normalized);
+
+        if ($request->filled('date_from')) {
+            $query->where('DINVN', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $query->where('DINVN', '<=', $request->date_to);
+        }
+
+        if (! $vehicle && ! (clone $query)->exists()) {
+            return response()->json([
+                'success' => false,
+                'error' => 'not_found',
+                'message' => "No pre-Odoo vehicle or history found for chassis {$normalized}.",
+            ], 404);
+        }
+
+        $perPage = min(max((int) $request->get('per_page', 50), 1), 200);
+
+        $paginator = $query
+            ->orderByDesc('DINVN')
+            ->orderByDesc('id')
+            ->paginate($perPage);
+
+        $visits = collect($paginator->items())->map(function (ServiceHistory $history) {
+            $effectiveDate = $history->DRECV ?? $history->DINVN;
+
+            return [
+                'id' => $history->id,
+                'wip_no' => $history->CJOBN,
+                'invoice_no' => $history->CINVN,
+                'branch' => $history->source,
+                'plate_no' => $history->CNPOL,
+                'chassis_no' => $history->CHASN,
+                'date_received' => $history->DRECV?->toDateString(),
+                'date_invoiced' => $history->DINVN?->toDateString(),
+                'effective_date' => $effectiveDate?->toDateString(),
+                'km_pos' => $history->EKMPOS,
+                'customer_code' => $history->CCUST,
+                'customer_name' => $history->ENAME,
+                'labour_total' => (float) $history->ALBRS,
+                'part_total' => (float) $history->ASPTS,
+                'sublet_total' => (float) $history->ASSPS,
+                'amount' => (float) $history->AMTRS,
+                'origin' => $history->origin,
+                'is_pre_odoo' => (bool) $history->is_pre_odoo,
+                'labours' => $history->labours->map(fn ($labour) => [
+                    'code' => $labour->CDJOB,
+                    'description' => $labour->EMJOB,
+                    'allowed_hours' => (float) $labour->QHOUR,
+                    'taken' => (float) $labour->TAKEN,
+                    'net' => (float) $labour->NET,
+                ])->values(),
+                'parts' => $history->parts->map(fn ($part) => [
+                    'part_no' => $part->CPART,
+                    'description' => $part->EDESC,
+                    'quantity' => (float) $part->QRECV,
+                    'unit_price' => (float) $part->ASPPRC,
+                    'fifo_price' => (float) $part->AFIFO,
+                    'discount' => (float) $part->ADISCG,
+                ])->values(),
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'vehicle' => $vehicle ? [
+                    'id' => $vehicle->id,
+                    'chassis_no' => $vehicle->chassis_no,
+                    'registration_no' => $vehicle->registration_no,
+                    'engine_no' => $vehicle->engine_no,
+                    'model' => $vehicle->model,
+                    'variant' => $vehicle->variant,
+                    'description' => $vehicle->description,
+                    'last_service_date' => $vehicle->last_service_date?->toDateString(),
+                ] : null,
+                'archive' => [
+                    'origin' => 'dms_foxpro',
+                    'is_pre_odoo' => true,
+                    'data_as_of' => config('archive.archive_end_date'),
+                    'cutover_date' => config('archive.cutover_date'),
+                ],
+                'visits' => $visits,
+            ],
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'last_page' => $paginator->lastPage(),
+            ],
+        ]);
     }
 
     /**

@@ -214,7 +214,8 @@ class OdooBridgeTest extends TestCase
 
         $getResponse = $this->get('/odoo/service-history?'.http_build_query($params));
         $getResponse->assertStatus(200)
-            ->assertSee('name="export_token"', false);
+            ->assertSee('name="export_token"', false)
+            ->assertSee('Pre-Odoo Archive', false);
 
         preg_match('/name="export_token"\s+value="([^"]+)"/', $getResponse->getContent(), $matches);
         $this->assertNotEmpty($matches[1]);

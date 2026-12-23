@@ -6,6 +6,26 @@ namespace App\Services;
 
 class CustomerNormalizer
 {
+    /**
+     * Detect FoxPro walk-in / placeholder customer codes (e.g. C9999999,
+     * W9999998, W9999989, B9999998). These codes are not real customers
+     * and must never be stored in legacy_mappings or linked as customer_id.
+     */
+    public function isPlaceholderCcust(?string $ccust): bool
+    {
+        if ($ccust === null) {
+            return false;
+        }
+
+        $code = strtoupper(trim($ccust));
+
+        if ($code === '') {
+            return false;
+        }
+
+        return (bool) preg_match('/^[A-Z]{0,3}\d*9{5,}\d*$/', $code);
+    }
+
     public function normalizeName(?string $name): string
     {
         if (! $name) {

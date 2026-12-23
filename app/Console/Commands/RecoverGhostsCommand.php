@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Models\MasterCustomer;
 use App\Models\MasterVehicle;
+use App\Services\CustomerNormalizer;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -20,6 +21,8 @@ class RecoverGhostsCommand extends Command
     private int $customerRecovered = 0;
 
     private int $customerMerged = 0;
+
+    private int $customerPlaceholderSkipped = 0;
 
     private int $vehicleRecovered = 0;
 
@@ -48,6 +51,7 @@ class RecoverGhostsCommand extends Command
             [
                 ['Customers Recovered (new)', $this->customerRecovered],
                 ['Customers Merged (existing match)', $this->customerMerged],
+                ['Placeholder CCUST skipped (walk-in groups)', $this->customerPlaceholderSkipped],
                 ['Ghost Vehicles Recovered', $this->vehicleRecovered],
             ]
         );
@@ -77,6 +81,13 @@ class RecoverGhostsCommand extends Command
         $bar->start();
 
         foreach ($orphans as $orphan) {
+            if (app(CustomerNormalizer::class)->isPlaceholderCcust($orphan->CCUST)) {
+                $this->customerPlaceholderSkipped++;
+                $bar->advance();
+
+                continue;
+            }
+
             $normName = MasterCustomer::normalizeName($orphan->ENAME);
             $phone1 = $this->cleanStr($orphan->EPHON);
             $fingerprint = MasterCustomer::canonicalPhone($phone1);
@@ -110,6 +121,9 @@ class RecoverGhostsCommand extends Command
                     $newMappings[] = ['branch' => $orphan->source, 'magic' => $numericMagic];
                 }
                 foreach ($newMappings as $m) {
+                    if (app(CustomerNormalizer::class)->isPlaceholderCcust((string) $m['magic'])) {
+                        continue;
+                    }
                     if (! $this->hasMapping($mappings, $m)) {
                         $mappings[] = $m;
                     }

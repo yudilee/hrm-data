@@ -70,4 +70,18 @@ class CustomerNormalizerTest extends TestCase
         $this->assertSame('unknown', $this->normalizer->detectPhoneType(null));
         $this->assertSame('unknown', $this->normalizer->detectPhoneType(''));
     }
+
+    public function test_is_placeholder_ccust_detects_walkin_codes(): void
+    {
+        foreach (['C9999999', 'W9999998', 'W9999989', 'B9999998', 'H9999999', 'W9999968', 'S2999999', 'c9999999'] as $code) {
+            $this->assertTrue($this->normalizer->isPlaceholderCcust($code), "Expected placeholder: {$code}");
+        }
+    }
+
+    public function test_is_placeholder_ccust_does_not_flag_real_codes(): void
+    {
+        foreach (['B0000011', 'B0200014', '1234567', 'CUST01', 'W123456', '', null] as $code) {
+            $this->assertFalse($this->normalizer->isPlaceholderCcust($code), 'Expected real code: '.var_export($code, true));
+        }
+    }
 }

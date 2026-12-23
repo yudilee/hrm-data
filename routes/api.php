@@ -32,12 +32,14 @@ Route::get('/health/full', function () {
         $dbStatus = app()->isProduction() ? 'error' : 'error: '.$e->getMessage();
     }
 
+    $archive = app(\App\Services\ArchiveMetadata::class)->status();
+
     return response()->json([
         'status' => 'ok',
         'database' => $dbStatus,
         'app' => config('app.name'),
         'timestamp' => now()->toIso8601String(),
-    ]);
+    ] + $archive);
 });
 
 // ──────────────────────────────────────────────────────────────
@@ -90,6 +92,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->prefix('v2')->group(functio
     // Master Vehicles
     Route::middleware('ability:read:vehicles,*')->group(function () {
         Route::get('/vehicles', [VehicleController::class, 'index']);
+        Route::get('/vehicles/{chassis}/pre-odoo-history', [VehicleController::class, 'preOdooHistory']);
         Route::get('/vehicles/{id}', [VehicleController::class, 'show']);
         Route::get('/vehicles/{id}/service-history', [VehicleController::class, 'serviceHistory']);
     });

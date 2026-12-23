@@ -26,7 +26,7 @@
             'branch' => $h->source,
             'police_no' => $h->CNPOL,
             'chassis_no' => $h->CHASN,
-            'receive_date' => $h->DRECV ? $h->DRECV->format('d/m/Y') : '',
+            'receive_date' => ($h->DRECV ?? $h->DINVN)?->format('d/m/Y') ?? '',
             'invoice_no' => $h->CINVN,
             'invoice_date' => $h->DINVN ? $h->DINVN->format('d/m/Y') : '',
             'labour_total' => (float)$h->ALBRS,
@@ -71,6 +71,7 @@
             <div class="flex items-center gap-2">
                 <span class="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full text-[10px] font-bold uppercase tracking-wider">From Odoo</span>
                 <span class="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-[10px] font-bold uppercase tracking-wider">Read-Only</span>
+                <span class="px-3 py-1 bg-amber-50 text-amber-700 rounded-full text-[10px] font-bold uppercase tracking-wider">{{ config('archive.viewer_badge') }}</span>
             </div>
         </div>
 
