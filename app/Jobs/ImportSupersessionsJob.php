@@ -98,12 +98,12 @@ class ImportSupersessionsJob implements ShouldQueue
             return 0;
         }
 
-        fgetcsv($handle);
+        fgetcsv($handle, 0, ',', '"', '');
         $now = now();
         $chunk = [];
         $count = 0;
 
-        while (($data = fgetcsv($handle)) !== false) {
+        while (($data = fgetcsv($handle, 0, ',', '"', '')) !== false) {
             $code = isset($data[0]) ? trim((string) $data[0]) : '';
             if ($code === '') {
                 continue;
@@ -141,7 +141,7 @@ class ImportSupersessionsJob implements ShouldQueue
             return 0;
         }
 
-        $header = fgetcsv($handle);
+        $header = fgetcsv($handle, 0, ',', '"', '');
         if (! is_array($header)) {
             fclose($handle);
             @unlink($path);
@@ -156,7 +156,7 @@ class ImportSupersessionsJob implements ShouldQueue
         $rowCount = 0;
         $inserted = 0;
 
-        while (($data = fgetcsv($handle)) !== false) {
+        while (($data = fgetcsv($handle, 0, ',', '"', '')) !== false) {
             $rowCount++;
             $fromPart = isset($colMap['FromPart']) ? strtoupper(trim((string) ($data[$colMap['FromPart']] ?? ''))) : '';
             $toPart = isset($colMap['ToPart']) ? strtoupper(trim((string) ($data[$colMap['ToPart']] ?? ''))) : '';
