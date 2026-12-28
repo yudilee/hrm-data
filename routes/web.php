@@ -22,6 +22,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OdooDashboardController;
 use App\Http\Controllers\ServiceHistoryController;
 use App\Http\Controllers\SettingController;
+use App\Http\Controllers\StockMovementController;
 use App\Http\Controllers\SupersessionController;
 use App\Http\Controllers\User\ApiTokenController;
 use App\Http\Controllers\Odoo\LabourSelectController;
@@ -59,6 +60,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/service-history', [ServiceHistoryController::class, 'index'])->name('service-history.index');
     Route::get('/api/service-history/search', [ServiceHistoryController::class, 'search'])->name('service-history.search');
     Route::get('/api/service-history/details', [ServiceHistoryController::class, 'details'])->name('service-history.details');
+
+    // Stock Movement (FoxPro DMS stock archive: etstYYMM monthly balances + etd250 outbound)
+    Route::get('/stock-movement', [StockMovementController::class, 'index'])->name('stock-movement.index');
+    Route::get('/stock-movement/part', [StockMovementController::class, 'part'])->name('stock-movement.part');
     Route::get('/web-api/labour-codes', [LabourCodeController::class, 'search'])->name('labour-codes.search');
 
     // Labour Search & Custom Labour Codes (by exact 6-char chassis prefix)
