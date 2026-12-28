@@ -12,7 +12,7 @@
         }
     }
 
-    $isOverviewActive = request()->routeIs('dashboard') || request()->routeIs('service-history*') || request()->routeIs('labour-search*') || request()->routeIs('supersessions*');
+    $isOverviewActive = request()->routeIs('dashboard') || request()->routeIs('service-history*') || request()->routeIs('stock-movement*') || request()->routeIs('labour-search*') || request()->routeIs('supersessions*');
     $isMasterActive = request()->routeIs('master-vehicles*') || request()->routeIs('master-customers*') || request()->routeIs('master-suppliers*');
     $isOdooActive = request()->routeIs('user.api-tokens*') || request()->routeIs('admin.api-tokens*') || request()->routeIs('admin.token-requests*') || request()->routeIs('admin.api-logs*');
     $isSystemActive = request()->routeIs('admin.backups*') || request()->routeIs('import*') || request()->routeIs('admin.users*') || request()->routeIs('admin.sessions*') || request()->routeIs('admin.audit-logs*') || request()->routeIs('admin.login-attempts*') || request()->routeIs('admin.log-viewer*') || request()->routeIs('settings*');
@@ -164,6 +164,11 @@
                         class="{{ $navLinkBase }} {{ request()->routeIs('service-history*') ? $navLinkActive : $navLinkIdle }}">
                         <svg class="w-4.5 h-4.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <span x-show="sidebarOpen" x-cloak>Service History</span>
+                    </a>
+                    <a href="{{ route('stock-movement.index') }}" data-tooltip="Stock Movement" @if(request()->routeIs('stock-movement*')) aria-current="page" @endif
+                        class="{{ $navLinkBase }} {{ request()->routeIs('stock-movement*') ? $navLinkActive : $navLinkIdle }}">
+                        <svg class="w-4.5 h-4.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                        <span x-show="sidebarOpen" x-cloak>Stock Movement</span>
                     </a>
                     <a href="{{ route('labour-search') }}" data-tooltip="RTS Labour Lookup" @if(request()->routeIs('labour-search*')) aria-current="page" @endif
                         class="{{ $navLinkBase }} {{ request()->routeIs('labour-search*') ? $navLinkActive : $navLinkIdle }}">

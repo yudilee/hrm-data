@@ -56,6 +56,7 @@ Source Files (Excel / DBF)
     ├── lvs/*.xls          →  Python/Artisan  →  master_vehicles
     ├── supplier/*.DBF     →  Python script    →  master_suppliers
     ├── vehicle history/*  →  Python script    →  service_histories
+    ├── vehicle history/*  →  Python script    →  stock_monthly_balances + stock_outbound_lines
     └── Data Operation/*   →  Python script    →  labour_codes
     │
     ▼
@@ -84,6 +85,7 @@ This application acts as a Bridge for Odoo to select RTS Labour Codes.
 | `artisan import:dms-customers` | Import customers via DMS pipeline |
 | `artisan import:master-vehicles` | Import LVS vehicle data |
 | `artisan import:service-history` | Import service history from DBF |
+| `python scripts/import_dms_stock.py --path "..." --fresh` | Import DMS monthly stock (`etstYYMM`) + outbound (`etd250`) for Stock Movement menu |
 | `artisan import:labour-codes` | Import labour codes from Excel |
 | `artisan rts:import-all` | Full master smart sync |
 | `artisan backup:database` | Create database backup |
@@ -103,6 +105,14 @@ rts-labour-app/          # Laravel application
 ├── database/            # Migrations, factories, seeders
 └── tests/               # PHPUnit tests
 ```
+
+### Stock Movement (DMS FoxPro Archive)
+
+Menu **Stock Movement** (`/stock-movement`) shows monthly stock balance & movement per part × gudang
+from DMS `etstYYMM.dbf`, with part detail showing monthly history and outbound lines from `etd250.dbf`.
+Movement = closing qty − previous month closing qty; stock value = closing qty × cost price.
+The importer keeps only non-zero closing rows and supports `--from`/`--to` (`YYYY-MM`) plus
+`--sources "HRMSBY PC"` for selective refresh.
 
 ### Environments
 
