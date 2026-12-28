@@ -169,4 +169,33 @@ class SupersessionTest extends TestCase
         $this->assertDatabaseMissing('supersessions', ['from_part' => 'CVOLD1', 'source' => 'DTAG']);
         $this->assertDatabaseHas('supersessions', ['from_part' => 'PCOLD2', 'source' => 'IIDI_PC']);
     }
+
+    public function test_atomic_csv_replace_aborts_cleanly_on_empty_or_invalid_csv(): void
+    {
+        Supersession::create(['from_part' => 'CVKEEP1', 'to_part' => 'CVKEEP2', 'code' => 'C22', 'source' => 'DTAG']);
+        Supersession::create(['from_part' => 'PCKEEP1', 'to_part' => 'PCKEEP2', 'code' => 'C22', 'source' => 'IIDI_PC']);
+
+        $job = new \App\Jobs\ImportSupersessionsJob('/tmp/nonexistent.xlsb');
+
+        // Header-only CSV (0 data rows) must throw and preserve both CV and PC rows.
+        $emptyCsv = tempnam(sys_get_temp_dir(), 'sup_empty_');
+        file_put_contents($emptyCsv, "FromPart,ToPart,Code,Source\n");
+        try {
+            $job->replaceCatalogFromCsv($emptyCsv, 'pc');
+            $this->fail('Expected RuntimeException for empty CSV');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('No valid rows', $e->getMessage());
+        }
+        $this->assertDatabaseHas('supersessions', ['from_part' => 'CVKEEP1', 'source' => 'DTAG']);
+        $this->assertDatabaseHas('supersessions', ['from_part' => 'PCKEEP1', 'source' => 'IIDI_PC']);
+
+        // Valid PC CSV replaces only PC while keeping CV intact.
+        $validCsv = tempnam(sys_get_temp_dir(), 'sup_valid_');
+        file_put_contents($validCsv, "FromPart,ToPart,Code,Concat,Qty0,Qty1,Len,Validity,Source,Input\nPC NEW 1,PC NEW 2,C21,TEST PART,1,1,7,Valid,IIDI_PC,batch.xlsb\n");
+        $count = $job->replaceCatalogFromCsv($validCsv, 'pc');
+        $this->assertSame(1, $count);
+        $this->assertDatabaseHas('supersessions', ['from_part' => 'CVKEEP1', 'source' => 'DTAG']);
+        $this->assertDatabaseMissing('supersessions', ['from_part' => 'PCKEEP1', 'source' => 'IIDI_PC']);
+        $this->assertDatabaseHas('supersessions', ['from_part' => 'PCNEW1', 'to_part' => 'PCNEW2', 'source' => 'IIDI_PC']);
+    }
 }

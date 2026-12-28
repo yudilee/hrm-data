@@ -34,7 +34,11 @@ class ArchiveMetadata
             'service_history_max_date' => null,
             'custom_labour_codes_count' => 0,
             'supersessions_count' => 0,
+            'supersessions_cv_count' => 0,
+            'supersessions_pc_count' => 0,
             'c_codes_count' => 0,
+            'stock_monthly_balances_count' => 0,
+            'stock_outbound_lines_count' => 0,
             'last_backup_at' => null,
         ];
 
@@ -50,10 +54,20 @@ class ArchiveMetadata
                 $status['custom_labour_codes_count'] = (int) DB::table('custom_labour_codes')->whereNull('deleted_at')->count();
             }
             if (Schema::hasTable('supersessions')) {
-                $status['supersessions_count'] = (int) DB::table('supersessions')->count();
+                $totalSup = (int) DB::table('supersessions')->count();
+                $pcSup = (int) DB::table('supersessions')->where('source', SupersessionService::PC_SOURCE_TAG)->count();
+                $status['supersessions_count'] = $totalSup;
+                $status['supersessions_pc_count'] = $pcSup;
+                $status['supersessions_cv_count'] = max(0, $totalSup - $pcSup);
             }
             if (Schema::hasTable('c_codes')) {
                 $status['c_codes_count'] = (int) DB::table('c_codes')->count();
+            }
+            if (Schema::hasTable('stock_monthly_balances')) {
+                $status['stock_monthly_balances_count'] = (int) DB::table('stock_monthly_balances')->count();
+            }
+            if (Schema::hasTable('stock_outbound_lines')) {
+                $status['stock_outbound_lines_count'] = (int) DB::table('stock_outbound_lines')->count();
             }
 
             $ok = true;

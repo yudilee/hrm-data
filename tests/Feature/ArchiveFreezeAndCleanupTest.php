@@ -79,6 +79,14 @@ class ArchiveFreezeAndCleanupTest extends TestCase
         $this->getJson('/api/health/full')
             ->assertStatus(200)
             ->assertJsonPath('archive_frozen', true)
-            ->assertJsonStructure(['custom_labour_codes_count', 'supersessions_count', 'c_codes_count']);
+            ->assertJsonStructure([
+                'custom_labour_codes_count',
+                'supersessions_count',
+                'supersessions_cv_count',
+                'supersessions_pc_count',
+                'c_codes_count',
+                'stock_monthly_balances_count',
+                'stock_outbound_lines_count',
+            ]);
     }
 }
