@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Part Supersessions (DCVI) - HRM Master Data Hub')
+@section('title', 'Part Supersessions (CV & PC) - HRM Master Data Hub')
 
 @section('breadcrumb')
     <x-ui.breadcrumb :items="[['label' => 'Part Supersessions']]" />
@@ -17,21 +17,25 @@
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
                 <div>
                     <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-[#E6F6F7] dark:bg-[#00A1AA]/20 text-[#003D43] dark:text-[#4DD8E0] border border-[#00A1AA]/25 mb-2">
-                        DCVI Reference Catalog &bull; Active
+                        CV (DCVI) &amp; PC (IIDI) Reference Catalog &bull; Active
                     </div>
                     <h1 class="text-2xl font-black text-[#003D43] dark:text-white tracking-tight">Part Supersession Lookup</h1>
                     <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                         Check full forward &amp; backward replacement chains, C-codes, and interchangeable families for Odoo stock checks &amp; PO warnings.
                     </p>
                 </div>
-                <div class="flex items-center gap-3 shrink-0">
-                    <div class="rounded-xl bg-[#F4F8F9] dark:bg-[#001112] border border-[#DCE7E9] dark:border-[#2D3238] px-4 py-2 text-right">
-                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Links</div>
-                        <div class="text-lg font-black font-mono text-[#003D43] dark:text-white">{{ number_format($stats['supersessions']) }}</div>
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <div class="rounded-xl bg-[#F4F8F9] dark:bg-[#001112] border border-[#DCE7E9] dark:border-[#2D3238] px-3.5 py-2 text-right">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">CV (DCVI)</div>
+                        <div class="text-base font-black font-mono text-[#003D43] dark:text-white">{{ number_format($stats['cv_count']) }}</div>
                     </div>
-                    <div class="rounded-xl bg-[#F4F8F9] dark:bg-[#001112] border border-[#DCE7E9] dark:border-[#2D3238] px-4 py-2 text-right">
+                    <div class="rounded-xl bg-[#F4F8F9] dark:bg-[#001112] border border-[#DCE7E9] dark:border-[#2D3238] px-3.5 py-2 text-right">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">PC (IIDI)</div>
+                        <div class="text-base font-black font-mono text-[#00757C] dark:text-[#4DD8E0]">{{ number_format($stats['pc_count']) }}</div>
+                    </div>
+                    <div class="rounded-xl bg-[#F4F8F9] dark:bg-[#001112] border border-[#DCE7E9] dark:border-[#2D3238] px-3.5 py-2 text-right">
                         <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">C-Codes</div>
-                        <div class="text-lg font-black font-mono text-[#003D43] dark:text-white">{{ number_format($stats['c_codes']) }}</div>
+                        <div class="text-base font-black font-mono text-[#003D43] dark:text-white">{{ number_format($stats['c_codes']) }}</div>
                     </div>
                 </div>
             </div>
@@ -92,6 +96,9 @@
                                 Matched as {{ $results['resolved_pn'] }} (prefix stripped)
                             </span>
                         @endif
+                        @if(!empty($results['catalog']))
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">{{ $results['catalog'] }}</span>
+                        @endif
                         @if(!$results['found'])
                             <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">Not Found</span>
                         @elseif($results['is_latest'])
@@ -113,20 +120,33 @@
             @if($results['found'])
                 {{-- Chain Visualization --}}
                 <div>
-                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">Forward Replacement Chain</h2>
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">Supersession Chain &amp; Current Position</h2>
                     <div class="flex flex-wrap items-center gap-2.5">
+                        @foreach($results['predecessors'] as $pred)
+                            <a href="{{ route('supersessions.search', ['part_number' => $pred]) }}"
+                                class="rounded-xl px-3.5 py-2.5 border bg-slate-50 dark:bg-[#0C1819] text-slate-600 dark:text-slate-300 border-[#DCE7E9] dark:border-[#2D3238] hover:border-[#00A1AA] transition-colors">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Predecessor</div>
+                                <div class="font-mono text-xs font-bold mt-0.5">{{ $pred }}</div>
+                            </a>
+                            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                        @endforeach
                         @foreach($results['chain'] as $idx => $node)
-                            <div class="rounded-xl px-4 py-3 border {{ $idx === count($results['chain']) - 1 ? 'bg-[#003D43] text-white border-[#003D43]' : 'bg-[#F4F8F9] dark:bg-[#001112] text-[#003D43] dark:text-white border-[#DCE7E9] dark:border-[#2D3238]' }}">
-                                <div class="text-[10px] font-bold uppercase tracking-wider {{ $idx === count($results['chain']) - 1 ? 'text-[#4DD8E0]' : 'text-slate-400' }}">
-                                    {{ $idx === 0 ? 'Requested' : 'Step ' . $idx }}
+                            @php
+                                $isCurrent = ($idx === 0);
+                                $isLast = ($idx === count($results['chain']) - 1);
+                            @endphp
+                            <div class="rounded-xl px-4 py-3 border-2 {{ $isCurrent ? 'bg-[#E6F6F7] dark:bg-[#00A1AA]/20 text-[#003D43] dark:text-white border-[#00A1AA]' : ($isLast ? 'bg-[#003D43] text-white border-[#003D43]' : 'bg-[#F4F8F9] dark:bg-[#001112] text-[#003D43] dark:text-white border-[#DCE7E9] dark:border-[#2D3238]') }}">
+                                <div class="text-[10px] font-bold uppercase tracking-wider {{ $isCurrent ? 'text-[#00757C] dark:text-[#4DD8E0]' : ($isLast ? 'text-[#4DD8E0]' : 'text-slate-400') }}">
+                                    {{ $isCurrent ? '★ Current Position' : ('Step ' . $idx) }}
                                     @if($node['code']) &bull; {{ $node['code'] }} @endif
+                                    @if($isLast && $results['found']) &bull; Latest @endif
                                 </div>
                                 <div class="font-mono text-sm font-black mt-0.5">{{ $node['part'] }}</div>
                                 @if($node['qty0'] || $node['qty1'])
                                     <div class="text-[10px] mt-0.5 opacity-80">Qty {{ $node['qty0'] ?? 1 }} &rarr; {{ $node['qty1'] ?? 1 }}</div>
                                 @endif
                             </div>
-                            @if($idx < count($results['chain']) - 1)
+                            @if(!$isLast)
                                 <svg class="w-5 h-5 text-[#00A1AA] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
                             @endif
                         @endforeach
@@ -219,9 +239,9 @@
         <div class="rounded-2xl bg-white dark:bg-[#1A1D20] border border-[#DCE7E9] dark:border-[#2D3238] shadow-sm p-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
                 <div>
-                    <h2 class="text-base font-black text-[#003D43] dark:text-white">Update DCVI Supersede Master (.xlsb)</h2>
+                    <h2 class="text-base font-black text-[#003D43] dark:text-white">Update CV (DCVI) or PC (IIDI) Supersede Master (.xlsb)</h2>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Active reference catalog import (allowed even while Pre-Odoo Archive is frozen). Requires <code>pyxlsb</code> in Python venv and a running queue worker.
+                        Auto-detects CV (<code>MAIN</code> sheet) vs PC (<code>Database</code> sheet). Replacing one catalog keeps the other untouched. Allowed while Pre-Odoo Archive is frozen.
                     </p>
                 </div>
             </div>

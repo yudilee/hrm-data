@@ -15,6 +15,8 @@ class ImportSupersessionsJob implements ShouldQueue
 {
     use Queueable;
 
+    public const PC_SOURCE_TAG = 'IIDI_PC';
+
     public int $timeout = 3600;
 
     public function __construct(public string $filePath) {}
@@ -26,7 +28,8 @@ class ImportSupersessionsJob implements ShouldQueue
             mkdir($outputDir, 0775, true);
         }
 
-        $this->setProgress(5, 'Extracting DCVI XLSB workbook (Phase 1/3)...');
+        $metaPath = $outputDir.'/import_meta.json';
+        $this->setProgress(5, 'Extracting supersession XLSB workbook (Phase 1/3)...');
         Log::info('Started supersessions import', ['file' => $this->filePath]);
 
         $python = file_exists('/opt/venv/bin/python3') ? '/opt/venv/bin/python3' : 'python3';
@@ -45,40 +48,79 @@ class ImportSupersessionsJob implements ShouldQueue
             return;
         }
 
-        $this->setProgress(30, 'Extraction complete. Loading database tables (Phase 2/3)...');
+        $meta = file_exists($metaPath) ? (json_decode((string) file_get_contents($metaPath), true) ?: []) : [];
+        $catalog = ($meta['catalog'] ?? 'cv') === 'pc' ? 'pc' : 'cv';
+        $label = $catalog === 'pc' ? 'PC (IIDI)' : 'CV (DCVI)';
 
-        $driver = DB::getDriverName();
-        if ($driver === 'mysql') {
-            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        }
+        $this->setProgress(30, "Extraction complete for {$label}. Updating database tables (Phase 2/3)...");
 
         try {
             $cCodesPath = $outputDir.'/ccodes_export.csv';
-            if (file_exists($cCodesPath)) {
-                DB::table('c_codes')->truncate();
+            if ($catalog === 'cv' && file_exists($cCodesPath)) {
                 $cCount = $this->importCCodes($cCodesPath);
-                Log::info('Imported C-codes', ['count' => $cCount]);
+                Log::info('Upserted C-codes', ['count' => $cCount]);
             }
 
             $supersessionsPath = $outputDir.'/supersessions_export.csv';
             $sCount = 0;
             if (file_exists($supersessionsPath)) {
-                DB::table('supersessions')->truncate();
-                $sCount = $this->importSupersessions($supersessionsPath);
-                Log::info('Imported supersessions', ['count' => $sCount]);
+                $deleted = $this->deleteCatalogRows($catalog);
+                Log::info('Cleared previous supersession rows for catalog', [
+                    'catalog' => $catalog,
+                    'deleted' => $deleted,
+                ]);
+                $sCount = $this->importSupersessions($supersessionsPath, $catalog, $label);
+                Log::info('Imported supersessions', ['catalog' => $catalog, 'count' => $sCount]);
             }
 
             Cache::forget('health:archive_metadata');
-            $this->setProgress(100, "Import complete ({$sCount} supersession rows loaded).", 'completed');
+            $this->setProgress(100, "{$label} import complete ({$sCount} rows loaded).", 'completed');
         } catch (\Throwable $e) {
-            Log::error('Supersessions DB import failed', ['error' => $e->getMessage()]);
-            $this->setProgress(0, 'Database import failed: '.$e->getMessage(), 'failed');
+            Log::error('Supersessions DB import failed', ['catalog' => $catalog, 'error' => $e->getMessage()]);
+            $this->setProgress(0, "Database import failed ({$label}): ".$e->getMessage(), 'failed');
         } finally {
-            if ($driver === 'mysql') {
-                DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-            }
+            @unlink($metaPath);
             @unlink($this->filePath);
         }
+    }
+
+    /**
+     * Scoped delete: NEVER truncate the whole supersessions table so CV and PC coexist safely.
+     */
+    public function deleteCatalogRows(string $catalog): int
+    {
+        $driver = DB::getDriverName();
+        $totalDeleted = 0;
+
+        $scope = function () use ($catalog) {
+            $query = DB::table('supersessions');
+            if ($catalog === 'pc') {
+                return $query->where('source', self::PC_SOURCE_TAG);
+            }
+
+            return $query->where(function ($q) {
+                $q->where('source', '!=', self::PC_SOURCE_TAG)
+                    ->orWhereNull('source');
+            });
+        };
+
+        if ($driver === 'mysql') {
+            do {
+                $deleted = $scope()->limit(20000)->delete();
+                $totalDeleted += $deleted;
+            } while ($deleted > 0);
+        } else {
+            $totalDeleted = $scope()->delete();
+        }
+
+        return $totalDeleted;
+    }
+
+    public function importSupersessionsCsv(string $path, string $catalog = 'cv'): int
+    {
+        $label = $catalog === 'pc' ? 'PC (IIDI)' : 'CV (DCVI)';
+
+        return $this->importSupersessions($path, $catalog, $label);
     }
 
     private function setProgress(int $progress, string $message, string $status = 'running'): void
@@ -119,13 +161,13 @@ class ImportSupersessionsJob implements ShouldQueue
             $count++;
 
             if (count($chunk) >= 1000) {
-                DB::table('c_codes')->insertOrIgnore($chunk);
+                DB::table('c_codes')->upsert($chunk, ['code'], ['description', 'status_description', 'updated_at']);
                 $chunk = [];
             }
         }
 
         if (! empty($chunk)) {
-            DB::table('c_codes')->insertOrIgnore($chunk);
+            DB::table('c_codes')->upsert($chunk, ['code'], ['description', 'status_description', 'updated_at']);
         }
 
         fclose($handle);
@@ -134,7 +176,7 @@ class ImportSupersessionsJob implements ShouldQueue
         return $count;
     }
 
-    private function importSupersessions(string $path): int
+    private function importSupersessions(string $path, string $catalog, string $label): int
     {
         $handle = fopen($path, 'r');
         if (! $handle) {
@@ -155,26 +197,32 @@ class ImportSupersessionsJob implements ShouldQueue
         $chunk = [];
         $rowCount = 0;
         $inserted = 0;
+        $defaultSource = $catalog === 'pc' ? self::PC_SOURCE_TAG : 'DCVI';
 
         while (($data = fgetcsv($handle, 0, ',', '"', '')) !== false) {
             $rowCount++;
-            $fromPart = isset($colMap['FromPart']) ? strtoupper(trim((string) ($data[$colMap['FromPart']] ?? ''))) : '';
-            $toPart = isset($colMap['ToPart']) ? strtoupper(trim((string) ($data[$colMap['ToPart']] ?? ''))) : '';
+            $rawFrom = isset($colMap['FromPart']) ? (string) ($data[$colMap['FromPart']] ?? '') : '';
+            $rawTo = isset($colMap['ToPart']) ? (string) ($data[$colMap['ToPart']] ?? '') : '';
+            $fromPart = strtoupper((string) preg_replace('/[^a-zA-Z0-9]/', '', $rawFrom));
+            $toPart = strtoupper((string) preg_replace('/[^a-zA-Z0-9]/', '', $rawTo));
 
-            if ($fromPart === '' || $toPart === '') {
+            if ($fromPart === '' || $toPart === '' || $fromPart === $toPart) {
                 continue;
             }
+
+            $rawCode = isset($colMap['Code']) ? trim((string) ($data[$colMap['Code']] ?? '')) : '';
+            $sourceVal = isset($colMap['Source']) ? trim((string) ($data[$colMap['Source']] ?? '')) : '';
 
             $chunk[] = [
                 'from_part' => substr($fromPart, 0, 100),
                 'to_part' => substr($toPart, 0, 100),
-                'code' => isset($colMap['Code']) ? ($data[$colMap['Code']] !== '' ? substr((string) $data[$colMap['Code']], 0, 50) : null) : null,
+                'code' => $rawCode !== '' ? substr(strtoupper($rawCode), 0, 50) : null,
                 'concat' => isset($colMap['Concat']) ? substr((string) ($data[$colMap['Concat']] ?? ''), 0, 255) : null,
-                'qty0' => isset($colMap['Qty0']) ? (int) ($data[$colMap['Qty0']] ?? 0) : null,
-                'qty1' => isset($colMap['Qty1']) ? (int) ($data[$colMap['Qty1']] ?? 0) : null,
-                'len' => isset($colMap['Len']) ? (int) ($data[$colMap['Len']] ?? 0) : null,
+                'qty0' => isset($colMap['Qty0']) && $data[$colMap['Qty0']] !== '' ? (int) $data[$colMap['Qty0']] : 1,
+                'qty1' => isset($colMap['Qty1']) && $data[$colMap['Qty1']] !== '' ? (int) $data[$colMap['Qty1']] : 1,
+                'len' => isset($colMap['Len']) && $data[$colMap['Len']] !== '' ? (int) $data[$colMap['Len']] : strlen($toPart),
                 'validity' => isset($colMap['Validity']) ? substr((string) ($data[$colMap['Validity']] ?? ''), 0, 100) : null,
-                'source' => isset($colMap['Source']) ? substr((string) ($data[$colMap['Source']] ?? ''), 0, 100) : null,
+                'source' => substr($sourceVal !== '' ? $sourceVal : $defaultSource, 0, 100),
                 'input' => isset($colMap['Input']) ? substr((string) ($data[$colMap['Input']] ?? ''), 0, 100) : null,
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -185,7 +233,7 @@ class ImportSupersessionsJob implements ShouldQueue
                 DB::table('supersessions')->insert($chunk);
                 $chunk = [];
                 $progress = min(99, 30 + (int) (($rowCount / $totalLines) * 70));
-                $this->setProgress($progress, "Saving supersessions: {$inserted} rows...");
+                $this->setProgress($progress, "Saving {$label} supersessions: {$inserted} rows...");
             }
         }
 

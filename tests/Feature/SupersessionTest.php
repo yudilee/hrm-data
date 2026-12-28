@@ -95,4 +95,78 @@ class SupersessionTest extends TestCase
 
         $this->getJson('/api/v2/supersessions/A100000')->assertStatus(403);
     }
+
+    public function test_pc_branching_and_mutual_cliques_do_not_ping_pong(): void
+    {
+        CCode::create(['code' => 'C21', 'description' => 'Alternative', 'status_description' => 'Alternative Available']);
+        CCode::create(['code' => 'C22', 'description' => 'Replaced', 'status_description' => 'Replaced']);
+
+        // PC branching family: A2701800009 -> A2701800109 (C22) and A270180010995 (C21),
+        // with mutual C21 between A2701800109 <-> A270180010995.
+        Supersession::create(['from_part' => 'A2701800009', 'to_part' => 'A2701800109', 'code' => 'C22', 'qty0' => 1, 'qty1' => 1, 'source' => 'IIDI_PC', 'concat' => 'FILTER ELEMENT']);
+        Supersession::create(['from_part' => 'A2701800009', 'to_part' => 'A270180010995', 'code' => 'C21', 'qty0' => 1, 'qty1' => 1, 'source' => 'IIDI_PC', 'concat' => 'FILTER ELEMENT']);
+        Supersession::create(['from_part' => 'A2701800109', 'to_part' => 'A270180010995', 'code' => 'C21', 'qty0' => 1, 'qty1' => 1, 'source' => 'IIDI_PC']);
+        Supersession::create(['from_part' => 'A270180010995', 'to_part' => 'A2701800109', 'code' => 'C21', 'qty0' => 1, 'qty1' => 1, 'source' => 'IIDI_PC']);
+
+        // Mutual C22 clique: MUT001 <-> MUT002
+        Supersession::create(['from_part' => 'MUT001', 'to_part' => 'MUT002', 'code' => 'C22', 'qty0' => 1, 'qty1' => 1, 'source' => 'IIDI_PC']);
+        Supersession::create(['from_part' => 'MUT002', 'to_part' => 'MUT001', 'code' => 'C22', 'qty0' => 1, 'qty1' => 1, 'source' => 'IIDI_PC']);
+
+        // Uncoded orphan reference: ORPHAN1 -> ORPHAN2 (code = null)
+        Supersession::create(['from_part' => 'ORPHAN1', 'to_part' => 'ORPHAN2', 'code' => null, 'qty0' => 1, 'qty1' => 1, 'source' => 'IIDI_PC']);
+
+        Sanctum::actingAs($this->user, ['read:supersessions']);
+
+        $old = $this->getJson('/api/v2/supersessions/A2701800009')->assertStatus(200);
+        $old->assertJsonPath('data.latest_pn', 'A2701800109')
+            ->assertJsonPath('data.is_latest', false)
+            ->assertJsonPath('data.catalog', 'PC (IIDI)');
+        $oldFamily = collect($old->json('data.family'));
+        $this->assertNotNull($oldFamily->firstWhere('part', 'A2701800109'));
+        $this->assertNotNull($oldFamily->firstWhere('part', 'A270180010995'));
+
+        $latest = $this->getJson('/api/v2/supersessions/A2701800109')->assertStatus(200);
+        $latest->assertJsonPath('data.is_latest', true)
+            ->assertJsonPath('data.latest_pn', 'A2701800109')
+            ->assertJsonPath('data.catalog', 'PC (IIDI)');
+        $latestFamily = collect($latest->json('data.family'));
+        $this->assertSame('alternative', $latestFamily->firstWhere('part', 'A270180010995')['relation']);
+        $this->assertTrue($latestFamily->firstWhere('part', 'A270180010995')['can_substitute_for_stock']);
+        $this->assertSame('predecessor', $latestFamily->firstWhere('part', 'A2701800009')['relation']);
+
+        $mut = $this->getJson('/api/v2/supersessions/MUT001')->assertStatus(200);
+        $mut->assertJsonPath('data.is_latest', true)
+            ->assertJsonPath('data.latest_pn', 'MUT001');
+        $mutAlt = collect($mut->json('data.family'))->firstWhere('part', 'MUT002');
+        $this->assertSame('alternative', $mutAlt['relation']);
+        $this->assertTrue($mutAlt['can_substitute_for_stock']);
+
+        $orphan = $this->getJson('/api/v2/supersessions/ORPHAN1')->assertStatus(200);
+        $orphan->assertJsonPath('data.is_latest', true)
+            ->assertJsonPath('data.latest_pn', 'ORPHAN1');
+        $orphanRef = collect($orphan->json('data.family'))->firstWhere('part', 'ORPHAN2');
+        $this->assertSame('reference', $orphanRef['relation']);
+        $this->assertSame('unknown', $orphanRef['interchangeability']);
+        $this->assertFalse($orphanRef['can_substitute_for_stock']);
+    }
+
+    public function test_scoped_replace_preserves_other_catalog(): void
+    {
+        Supersession::create(['from_part' => 'CVOLD1', 'to_part' => 'CVNEW1', 'code' => 'C22', 'source' => 'DTAG']);
+        Supersession::create(['from_part' => 'PCOLD1', 'to_part' => 'PCNEW1', 'code' => 'C22', 'source' => 'IIDI_PC']);
+
+        $job = new \App\Jobs\ImportSupersessionsJob('/tmp/nonexistent.xlsb');
+
+        // Replacing PC must leave all CV rows intact.
+        $deletedPc = $job->deleteCatalogRows('pc');
+        $this->assertSame(1, $deletedPc);
+        $this->assertDatabaseHas('supersessions', ['from_part' => 'CVOLD1', 'source' => 'DTAG']);
+        $this->assertDatabaseMissing('supersessions', ['from_part' => 'PCOLD1', 'source' => 'IIDI_PC']);
+
+        // Re-insert PC row and verify replacing CV leaves PC intact.
+        Supersession::create(['from_part' => 'PCOLD2', 'to_part' => 'PCNEW2', 'code' => 'C22', 'source' => 'IIDI_PC']);
+        $job->deleteCatalogRows('cv');
+        $this->assertDatabaseMissing('supersessions', ['from_part' => 'CVOLD1', 'source' => 'DTAG']);
+        $this->assertDatabaseHas('supersessions', ['from_part' => 'PCOLD2', 'source' => 'IIDI_PC']);
+    }
 }

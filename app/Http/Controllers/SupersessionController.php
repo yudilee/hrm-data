@@ -172,17 +172,22 @@ class SupersessionController extends Controller
     }
 
     /**
-     * @return array{supersessions: int, c_codes: int}
+     * @return array{supersessions: int, cv_count: int, pc_count: int, c_codes: int}
      */
     private function catalogStats(): array
     {
         try {
+            $pcCount = (int) Supersession::where('source', SupersessionService::PC_SOURCE_TAG)->count();
+            $total = (int) Supersession::count();
+
             return [
-                'supersessions' => (int) Supersession::count(),
+                'supersessions' => $total,
+                'cv_count' => max(0, $total - $pcCount),
+                'pc_count' => $pcCount,
                 'c_codes' => (int) CCode::count(),
             ];
         } catch (\Throwable) {
-            return ['supersessions' => 0, 'c_codes' => 0];
+            return ['supersessions' => 0, 'cv_count' => 0, 'pc_count' => 0, 'c_codes' => 0];
         }
     }
 }

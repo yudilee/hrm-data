@@ -12,6 +12,8 @@ class SupersessionService
 
     public const MAX_FAMILY_NODES = 50;
 
+    public const PC_SOURCE_TAG = 'IIDI_PC';
+
     /**
      * Normalize a part number by removing non-alphanumeric characters and uppercasing.
      */
@@ -82,8 +84,8 @@ class SupersessionService
     }
 
     /**
-     * Full cycle-safe supersession lookup with forward chain, backward BFS
-     * predecessors, and unified interchangeable family list for Odoo stock checks.
+     * Full cycle-safe supersession lookup supporting both linear CV (DCVI) chains
+     * and branching / mutual PC (IIDI) cliques.
      */
     public function lookup(string $rawPartNumber): array
     {
@@ -97,11 +99,13 @@ class SupersessionService
                 'resolved_pn' => $partNumber,
                 'matched_as' => 'none',
                 'found' => false,
+                'catalog' => null,
+                'description' => null,
                 'validity' => 'Part Not Found',
                 'latest_pn' => $requestedInput,
                 'is_latest' => false,
                 'latest_c_code' => null,
-                'latest_status_description' => 'The requested part number was not found in the DCVI supersession catalog.',
+                'latest_status_description' => 'The requested part number was not found in the CV (DCVI) or PC (IIDI) supersession catalog.',
                 'qty0' => null,
                 'qty1' => null,
                 'predecessor' => null,
@@ -131,7 +135,14 @@ class SupersessionService
             'status_description' => null,
         ]];
 
-        // Forward chain traversal with proper cycle detection.
+        $matchedSources = [];
+        $description = null;
+
+        // Track direct outgoing edges of the requested part for branching family enrichment.
+        $rootOutgoing = [];
+        $rootMutualSet = [];
+
+        // Forward chain traversal: only follow NON-MUTUAL coded edges so PC C21/C22 cliques never ping-pong.
         $currentPart = $partNumber;
         $latestPart = $partNumber;
         $latestCCode = null;
@@ -142,89 +153,135 @@ class SupersessionService
         $visited = [$partNumber => true];
 
         for ($i = 1; $i <= self::MAX_HOPS; $i++) {
-            $row = Supersession::with('cCode')
+            $outgoingRows = Supersession::with('cCode')
                 ->where('from_part', $currentPart)
-                ->orderByRaw('CASE WHEN to_part != from_part THEN 0 ELSE 1 END')
+                ->where('to_part', '!=', $currentPart)
                 ->orderBy('id')
-                ->first();
+                ->limit(30)
+                ->get();
 
-            if (! $row) {
+            if ($outgoingRows->isEmpty()) {
                 break;
             }
 
-            $nextPart = strtoupper(trim((string) $row->to_part));
-            $nextCode = $row->code ? trim((string) $row->code) : null;
-            $statusDesc = $row->cCode?->status_description ?: $row->cCode?->description;
-            $interchangeability = $this->classifyInterchangeability($nextCode, $statusDesc);
+            $targets = $outgoingRows->map(fn ($r) => $this->normalize((string) $r->to_part))
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
 
-            $lastNode = end($chain);
-            if ($nextPart === $currentPart && $nextCode === ($lastNode['code'] ?? null)) {
-                break;
-            }
-
-            if ($nextPart === $currentPart) {
-                if ($nextCode) {
-                    $latestCCode = $nextCode;
-                    $latestStatusDescription = $statusDesc;
-                    $validity = $row->validity ?: $validity;
+            $mutualSet = [];
+            if (! empty($targets)) {
+                $mutualParts = Supersession::whereIn('from_part', $targets)
+                    ->where('to_part', $currentPart)
+                    ->whereNotNull('code')
+                    ->where('code', '!=', '')
+                    ->pluck('from_part');
+                foreach ($mutualParts as $mp) {
+                    $mutualSet[$this->normalize((string) $mp)] = true;
                 }
-                $chain[0]['status'] = $nextCode ?: $chain[0]['status'];
-                $chain[0]['code'] = $nextCode;
-                $chain[0]['interchangeability'] = $interchangeability;
-                $chain[0]['status_description'] = $statusDesc;
+            }
+
+            foreach ($outgoingRows as $or) {
+                if ($or->source) {
+                    $matchedSources[$or->source] = true;
+                }
+                if ($description === null && ! empty($or->concat)) {
+                    $description = trim((string) $or->concat);
+                }
+            }
+
+            if ($i === 1) {
+                $rootOutgoing = $outgoingRows;
+                $rootMutualSet = $mutualSet;
+            }
+
+            // Pick best non-mutual coded forward edge not yet visited.
+            $bestRow = null;
+            $bestRank = 999;
+            $bestInterchangeability = 'unknown';
+
+            foreach ($outgoingRows as $candidate) {
+                $nextPn = $this->normalize((string) $candidate->to_part);
+                $code = $candidate->code ? trim((string) $candidate->code) : null;
+                if ($nextPn === '' || $nextPn === $currentPart || isset($visited[$nextPn])) {
+                    continue;
+                }
+                // Skip uncoded references and mutual bidirectional edges for directed forward traversal.
+                if ($code === null || $code === '' || isset($mutualSet[$nextPn])) {
+                    continue;
+                }
+
+                $desc = $candidate->cCode?->status_description ?: $candidate->cCode?->description;
+                $ic = $this->classifyInterchangeability($code, $desc);
+                $rank = match ($ic) {
+                    'one_way_forward' => 0,
+                    'two_way' => 1,
+                    default => 2,
+                };
+                if ($rank < $bestRank) {
+                    $bestRank = $rank;
+                    $bestRow = $candidate;
+                    $bestInterchangeability = $ic;
+                }
+            }
+
+            if (! $bestRow) {
                 break;
             }
 
-            if (isset($visited[$nextPart])) {
-                break;
-            }
+            $nextPart = $this->normalize((string) $bestRow->to_part);
+            $nextCode = trim((string) $bestRow->code);
+            $statusDesc = $bestRow->cCode?->status_description ?: $bestRow->cCode?->description;
 
-            // Record BEFORE advancing $currentPart (fixes legacy cycle bug).
             $visited[$nextPart] = true;
             $currentPart = $nextPart;
             $latestPart = $nextPart;
-            $validity = $row->validity ?: $validity;
-            $lastQty0 = $row->qty0;
-            $lastQty1 = $row->qty1;
-
-            if ($nextCode) {
-                $latestCCode = $nextCode;
-                $latestStatusDescription = $statusDesc;
-            }
+            $validity = $bestRow->validity ?: $validity;
+            $lastQty0 = $bestRow->qty0;
+            $lastQty1 = $bestRow->qty1;
+            $latestCCode = $nextCode;
+            $latestStatusDescription = $statusDesc;
 
             $chain[] = [
                 'level' => count($chain),
                 'part' => $nextPart,
-                'status' => $nextCode ?: 'Replaced',
+                'status' => $nextCode,
                 'code' => $nextCode,
-                'qty0' => $row->qty0,
-                'qty1' => $row->qty1,
-                'interchangeability' => $interchangeability,
+                'qty0' => $bestRow->qty0,
+                'qty1' => $bestRow->qty1,
+                'interchangeability' => $bestInterchangeability,
                 'status_description' => $statusDesc,
             ];
         }
 
-        // Backward BFS traversal for all predecessors (capped to MAX_HOPS & MAX_FAMILY_NODES).
-        $predecessorNodes = $this->collectPredecessors($partNumber);
-        $predecessorParts = array_values(array_map(fn ($n) => $n['part'], $predecessorNodes));
+        // Backward BFS traversal for predecessors (capped to MAX_HOPS & MAX_FAMILY_NODES).
+        $predecessorNodes = $this->collectPredecessors($partNumber, $rootMutualSet, $matchedSources, $description);
 
-        // If requested part is already the latest generation, inherit status from the latest incoming link.
-        if (count($chain) === 1 && ! empty($predecessorNodes)) {
+        // If requested part is already the latest generation, inherit status from latest incoming coded link (or mutual peer).
+        if (count($chain) === 1) {
             $incoming = Supersession::with('cCode')
                 ->where('to_part', $partNumber)
                 ->where('from_part', '!=', $partNumber)
                 ->whereNotNull('code')
+                ->where('code', '!=', '')
                 ->orderByDesc('id')
                 ->first();
 
             if ($incoming) {
+                if ($incoming->source) {
+                    $matchedSources[$incoming->source] = true;
+                }
+                if ($description === null && ! empty($incoming->concat)) {
+                    $description = trim((string) $incoming->concat);
+                }
                 $inDesc = $incoming->cCode?->status_description ?: $incoming->cCode?->description;
-                $latestCCode = $incoming->code ? trim((string) $incoming->code) : null;
+                $latestCCode = trim((string) $incoming->code);
                 $latestStatusDescription = $inDesc;
                 $validity = $incoming->validity ?: $validity;
                 $lastQty0 = $incoming->qty0;
                 $lastQty1 = $incoming->qty1;
-                $chain[0]['status'] = $latestCCode ?: 'Latest';
+                $chain[0]['status'] = $latestCCode;
                 $chain[0]['code'] = $latestCCode;
                 $chain[0]['interchangeability'] = $this->classifyInterchangeability($latestCCode, $inDesc);
                 $chain[0]['status_description'] = $inDesc;
@@ -236,7 +293,7 @@ class SupersessionService
             ? 'The requested PN is already the latest generation.'
             : "Replaced by {$latestPart}";
 
-        // Build unified family list (requested + successors + predecessors).
+        // Build unified family list (requested -> chain successors -> branching outgoing -> predecessors).
         $family = [];
         $seen = [];
 
@@ -252,7 +309,7 @@ class SupersessionService
         $seen[$partNumber] = true;
 
         foreach (array_slice($chain, 1) as $node) {
-            if (isset($seen[$node['part']])) {
+            if (isset($seen[$node['part']]) || count($family) >= self::MAX_FAMILY_NODES) {
                 continue;
             }
             $seen[$node['part']] = true;
@@ -263,15 +320,57 @@ class SupersessionService
                 'qty0' => $node['qty0'],
                 'qty1' => $node['qty1'],
                 'interchangeability' => $node['interchangeability'],
-                'can_substitute_for_stock' => $node['interchangeability'] !== 'non_interchangeable',
+                'can_substitute_for_stock' => $this->canSubstituteForward($node['interchangeability']),
             ];
         }
 
+        // Direct branching outgoing edges (alternatives, additional successors, or uncoded references).
+        foreach ($rootOutgoing as $edge) {
+            if (count($family) >= self::MAX_FAMILY_NODES) {
+                break;
+            }
+            $toPn = $this->normalize((string) $edge->to_part);
+            if ($toPn === '' || isset($seen[$toPn])) {
+                continue;
+            }
+            $seen[$toPn] = true;
+
+            $code = $edge->code ? trim((string) $edge->code) : null;
+            if ($code === null || $code === '') {
+                $family[] = [
+                    'part' => $toPn,
+                    'relation' => 'reference',
+                    'c_code' => null,
+                    'qty0' => $edge->qty0,
+                    'qty1' => $edge->qty1,
+                    'interchangeability' => 'unknown',
+                    'can_substitute_for_stock' => false,
+                ];
+                continue;
+            }
+
+            $desc = $edge->cCode?->status_description ?: $edge->cCode?->description;
+            $ic = $this->classifyInterchangeability($code, $desc);
+            $relation = isset($rootMutualSet[$toPn]) ? 'alternative' : 'successor';
+
+            $family[] = [
+                'part' => $toPn,
+                'relation' => $relation,
+                'c_code' => $code,
+                'qty0' => $edge->qty0,
+                'qty1' => $edge->qty1,
+                'interchangeability' => $ic,
+                'can_substitute_for_stock' => $this->canSubstituteForward($ic),
+            ];
+        }
+
+        $predecessorParts = [];
         foreach ($predecessorNodes as $pred) {
             if (isset($seen[$pred['part']]) || count($family) >= self::MAX_FAMILY_NODES) {
                 continue;
             }
             $seen[$pred['part']] = true;
+            $predecessorParts[] = $pred['part'];
             $family[] = [
                 'part' => $pred['part'],
                 'relation' => 'predecessor',
@@ -288,6 +387,8 @@ class SupersessionService
             'resolved_pn' => $partNumber,
             'matched_as' => $resolution['matched_as'],
             'found' => true,
+            'catalog' => $this->resolveCatalogLabel($matchedSources),
+            'description' => $description,
             'validity' => $validity,
             'latest_pn' => $latestPart,
             'is_latest' => $isLatest,
@@ -342,6 +443,29 @@ class SupersessionService
             ->all();
     }
 
+    private function canSubstituteForward(string $interchangeability): bool
+    {
+        return in_array($interchangeability, ['two_way', 'one_way_forward'], true);
+    }
+
+    /**
+     * @param  array<string, bool>  $sources
+     */
+    private function resolveCatalogLabel(array $sources): string
+    {
+        $hasPc = isset($sources[self::PC_SOURCE_TAG]);
+        $hasCv = count(array_filter(array_keys($sources), fn ($s) => $s !== self::PC_SOURCE_TAG)) > 0;
+
+        if ($hasPc && $hasCv) {
+            return 'CV + PC';
+        }
+        if ($hasPc) {
+            return 'PC (IIDI)';
+        }
+
+        return 'CV (DCVI)';
+    }
+
     private function partExists(string $pn): bool
     {
         return Supersession::where('from_part', $pn)
@@ -350,13 +474,18 @@ class SupersessionService
     }
 
     /**
-     * BFS walk backward through to_part -> from_part edges.
+     * BFS walk backward through to_part -> from_part edges (skipping direct mutual alternatives).
      *
+     * @param  array<string, bool>  $rootMutualSet
+     * @param  array<string, bool>  $matchedSources
      * @return array<int, array{part: string, depth: int, code: ?string, qty0: ?int, qty1: ?int, interchangeability: string}>
      */
-    private function collectPredecessors(string $startPart): array
+    private function collectPredecessors(string $startPart, array $rootMutualSet, array &$matchedSources, ?string &$description): array
     {
         $visited = [$startPart => true];
+        foreach ($rootMutualSet as $mp => $flag) {
+            $visited[$mp] = true;
+        }
         $queue = [['part' => $startPart, 'depth' => 0]];
         $results = [];
 
@@ -373,7 +502,14 @@ class SupersessionService
                 ->get();
 
             foreach ($rows as $row) {
-                $from = strtoupper(trim((string) $row->from_part));
+                if ($row->source) {
+                    $matchedSources[$row->source] = true;
+                }
+                if ($description === null && ! empty($row->concat)) {
+                    $description = trim((string) $row->concat);
+                }
+
+                $from = $this->normalize((string) $row->from_part);
                 if ($from === '' || isset($visited[$from])) {
                     continue;
                 }
@@ -403,13 +539,13 @@ class SupersessionService
     }
 
     /**
-     * Heuristic classification of DCVI C-code interchangeability semantics.
+     * Heuristic classification of DCVI/IIDI C-code interchangeability semantics.
      */
     private function classifyInterchangeability(?string $code, ?string $description): string
     {
         $c = strtoupper(trim((string) $code));
 
-        // Exact DCVI master C-code mapping (verified against DCVI Supersede Master v1.0).
+        // Exact DCVI/IIDI master C-code mapping.
         if (str_starts_with($c, 'C')) {
             return match ($c) {
                 'C21' => 'two_way',
