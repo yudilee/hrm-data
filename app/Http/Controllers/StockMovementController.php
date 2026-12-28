@@ -102,14 +102,14 @@ class StockMovementController extends Controller
 
         $rowSelect = $previousPeriod !== null
             ? 'warehouse, part_code, '
-              .'COALESCE(MAX(CASE WHEN period = ? THEN description END), MAX(description)) as description, '
+              .'COALESCE(MAX(CASE WHEN period = ? THEN description END), MAX(description)) as part_description, '
               .'SUM(CASE WHEN period = ? THEN qty ELSE 0 END) as opening_qty, '
               .'SUM(CASE WHEN period = ? THEN qty ELSE 0 END) as closing_qty, '
               .'SUM(CASE WHEN period = ? THEN qty ELSE 0 END) - SUM(CASE WHEN period = ? THEN qty ELSE 0 END) as movement_qty, '
               .'COALESCE(MAX(CASE WHEN period = ? THEN cost_price END), MAX(cost_price), 0) as cost_price, '
               .'SUM(CASE WHEN period = ? THEN qty * cost_price ELSE 0 END) as stock_value'
             : 'warehouse, part_code, '
-              .'COALESCE(MAX(CASE WHEN period = ? THEN description END), MAX(description)) as description, '
+              .'COALESCE(MAX(CASE WHEN period = ? THEN description END), MAX(description)) as part_description, '
               .'0 as opening_qty, '
               .'SUM(CASE WHEN period = ? THEN qty ELSE 0 END) as closing_qty, '
               .'SUM(CASE WHEN period = ? THEN qty ELSE 0 END) as movement_qty, '
@@ -122,13 +122,14 @@ class StockMovementController extends Controller
         $balances = $applyFilters(DB::table('stock_monthly_balances'))
             ->selectRaw($rowSelect, $rowBindings)
             ->groupBy('warehouse', 'part_code')
-            ->orderBy('description')
+            ->orderBy('part_description')
             ->orderBy('part_code')
             ->orderBy('warehouse')
             ->paginate(50)
             ->withQueryString();
 
         $balances->setCollection($balances->getCollection()->map(function ($row) {
+            $row->description = $row->part_description;
             $row->opening_qty = (float) $row->opening_qty;
             $row->closing_qty = (float) $row->closing_qty;
             $row->qty = $row->closing_qty;
