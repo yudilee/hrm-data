@@ -49,11 +49,18 @@ class StockMovementController extends Controller
             $period = (string) $periods->first();
         }
 
-        $importedMonths = DB::table('stock_monthly_balances')
-            ->where('source', $source)->distinct()->count('period');
+        $importedMonths = $periods->count();
+
+        $previousPeriod = DB::table('stock_monthly_balances')
+            ->where('source', $source)
+            ->where('period', '<', $period)
+            ->max('period') ?: null;
+
+        $activePeriods = $previousPeriod !== null ? [$previousPeriod, $period] : [$period];
 
         $warehouses = DB::table('stock_monthly_balances')
-            ->where('source', $source)->where('period', $period)
+            ->where('source', $source)
+            ->whereIn('period', $activePeriods)
             ->select('warehouse')->distinct()->orderBy('warehouse')->pluck('warehouse');
 
         $warehouse = (string) $request->query('warehouse', '');
@@ -62,13 +69,9 @@ class StockMovementController extends Controller
         }
 
         $search = trim((string) $request->query('search', ''));
-        $previousPeriod = DB::table('stock_monthly_balances')
-            ->where('source', $source)
-            ->where('period', '<', $period)
-            ->max('period') ?: null;
 
-        $applyFilters = function ($query) use ($source, $period, $warehouse, $search) {
-            $query->where('source', $source)->where('period', $period);
+        $applyFilters = function ($query) use ($source, $activePeriods, $warehouse, $search) {
+            $query->where('source', $source)->whereIn('period', $activePeriods);
             if ($warehouse !== '') {
                 $query->where('warehouse', $warehouse);
             }
@@ -82,60 +85,66 @@ class StockMovementController extends Controller
             return $query;
         };
 
-        $base = $applyFilters(DB::table('stock_monthly_balances'));
-        $summaryRow = (clone $base)
-            ->selectRaw('COUNT(*) as parts_count, COALESCE(SUM(qty), 0) as qty_sum, COALESCE(SUM(qty * cost_price), 0) as value_sum')
+        $summarySelect = $previousPeriod !== null
+            ? 'COALESCE(SUM(CASE WHEN period = ? THEN qty ELSE 0 END), 0) as opening_sum, '
+              .'COALESCE(SUM(CASE WHEN period = ? THEN qty ELSE 0 END), 0) as closing_sum, '
+              .'COALESCE(SUM(CASE WHEN period = ? THEN qty * cost_price ELSE 0 END), 0) as value_sum'
+            : '0 as opening_sum, '
+              .'COALESCE(SUM(CASE WHEN period = ? THEN qty ELSE 0 END), 0) as closing_sum, '
+              .'COALESCE(SUM(CASE WHEN period = ? THEN qty * cost_price ELSE 0 END), 0) as value_sum';
+        $summaryBindings = $previousPeriod !== null
+            ? [$previousPeriod, $period, $period]
+            : [$period, $period];
+
+        $summaryRow = $applyFilters(DB::table('stock_monthly_balances'))
+            ->selectRaw($summarySelect, $summaryBindings)
             ->first();
 
-        $openingSum = 0.0;
-        if ($previousPeriod !== null) {
-            $prevQuery = DB::table('stock_monthly_balances')
-                ->where('source', $source)->where('period', $previousPeriod);
-            if ($warehouse !== '') {
-                $prevQuery->where('warehouse', $warehouse);
-            }
-            if ($search !== '') {
-                $prevQuery->where(function ($q) use ($search) {
-                    $q->where('part_code', 'like', '%'.$search.'%')
-                        ->orWhere('description', 'like', '%'.$search.'%');
-                });
-            }
-            $openingSum = (float) $prevQuery->sum('qty');
-        }
+        $rowSelect = $previousPeriod !== null
+            ? 'warehouse, part_code, '
+              .'COALESCE(MAX(CASE WHEN period = ? THEN description END), MAX(description)) as description, '
+              .'SUM(CASE WHEN period = ? THEN qty ELSE 0 END) as opening_qty, '
+              .'SUM(CASE WHEN period = ? THEN qty ELSE 0 END) as closing_qty, '
+              .'SUM(CASE WHEN period = ? THEN qty ELSE 0 END) - SUM(CASE WHEN period = ? THEN qty ELSE 0 END) as movement_qty, '
+              .'COALESCE(MAX(CASE WHEN period = ? THEN cost_price END), MAX(cost_price), 0) as cost_price, '
+              .'SUM(CASE WHEN period = ? THEN qty * cost_price ELSE 0 END) as stock_value'
+            : 'warehouse, part_code, '
+              .'COALESCE(MAX(CASE WHEN period = ? THEN description END), MAX(description)) as description, '
+              .'0 as opening_qty, '
+              .'SUM(CASE WHEN period = ? THEN qty ELSE 0 END) as closing_qty, '
+              .'SUM(CASE WHEN period = ? THEN qty ELSE 0 END) as movement_qty, '
+              .'COALESCE(MAX(CASE WHEN period = ? THEN cost_price END), MAX(cost_price), 0) as cost_price, '
+              .'SUM(CASE WHEN period = ? THEN qty * cost_price ELSE 0 END) as stock_value';
+        $rowBindings = $previousPeriod !== null
+            ? [$period, $previousPeriod, $period, $period, $previousPeriod, $period, $period]
+            : [$period, $period, $period, $period, $period];
 
         $balances = $applyFilters(DB::table('stock_monthly_balances'))
+            ->selectRaw($rowSelect, $rowBindings)
+            ->groupBy('warehouse', 'part_code')
             ->orderBy('description')
             ->orderBy('part_code')
             ->orderBy('warehouse')
             ->paginate(50)
             ->withQueryString();
 
-        $pageRows = $balances->getCollection();
-        $previousMap = collect();
-        if ($previousPeriod !== null && $pageRows->isNotEmpty()) {
-            $partCodes = $pageRows->pluck('part_code')->unique()->values()->all();
-            $warehouseCodes = $pageRows->pluck('warehouse')->unique()->values()->all();
-            $previousMap = DB::table('stock_monthly_balances')
-                ->where('source', $source)->where('period', $previousPeriod)
-                ->whereIn('part_code', $partCodes)->whereIn('warehouse', $warehouseCodes)
-                ->get(['warehouse', 'part_code', 'qty'])
-                ->keyBy(fn ($r) => $r->warehouse.'|'.$r->part_code)
-                ->map(fn ($r) => (float) $r->qty);
-        }
-
-        $balances->setCollection($pageRows->map(function ($row) use ($previousMap) {
-            $row->opening_qty = (float) ($previousMap[$row->warehouse.'|'.$row->part_code] ?? 0.0);
-            $row->movement_qty = (float) $row->qty - $row->opening_qty;
-            $row->stock_value = (float) $row->qty * (float) $row->cost_price;
+        $balances->setCollection($balances->getCollection()->map(function ($row) {
+            $row->opening_qty = (float) $row->opening_qty;
+            $row->closing_qty = (float) $row->closing_qty;
+            $row->qty = $row->closing_qty;
+            $row->movement_qty = (float) $row->movement_qty;
+            $row->cost_price = (float) $row->cost_price;
+            $row->stock_value = (float) $row->stock_value;
 
             return $row;
         }));
 
-        $closingQty = (float) ($summaryRow->qty_sum ?? 0);
+        $openingQty = (float) ($summaryRow->opening_sum ?? 0);
+        $closingQty = (float) ($summaryRow->closing_sum ?? 0);
         $summary = [
-            'parts' => (int) ($summaryRow->parts_count ?? 0),
-            'opening_qty' => $openingSum,
-            'movement_qty' => $closingQty - $openingSum,
+            'parts' => (int) $balances->total(),
+            'opening_qty' => $openingQty,
+            'movement_qty' => $closingQty - $openingQty,
             'closing_qty' => $closingQty,
             'closing_value' => (float) ($summaryRow->value_sum ?? 0),
         ];
@@ -167,36 +176,60 @@ class StockMovementController extends Controller
             abort(404);
         }
 
-        $historyQuery = DB::table('stock_monthly_balances')
-            ->where('source', $source)->where('warehouse', $warehouse)->where('part_code', $partCode);
-        $historyRaw = (clone $historyQuery)->orderBy('period')->get();
+        $sourcePeriods = DB::table('stock_monthly_balances')
+            ->where('source', $source)
+            ->select('period')->distinct()->orderBy('period')->pluck('period')
+            ->values()->all();
 
-        if ($historyRaw->isEmpty()) {
+        $byPeriod = DB::table('stock_monthly_balances')
+            ->where('source', $source)
+            ->where('warehouse', $warehouse)
+            ->where('part_code', $partCode)
+            ->orderBy('period')
+            ->get()
+            ->keyBy('period');
+
+        if ($byPeriod->isEmpty()) {
             abort(404);
         }
 
+        $fallbackDescription = $byPeriod->sortByDesc('period')->first()->description ?? null;
+
         $historyRows = [];
-        $previousQty = 0.0;
         $selected = null;
-        foreach ($historyRaw as $row) {
-            $opening = $previousQty;
-            $closing = (float) $row->qty;
+        foreach ($sourcePeriods as $idx => $p) {
+            $prevSourcePeriod = $idx > 0 ? $sourcePeriods[$idx - 1] : null;
+            $curRow = $byPeriod->get($p);
+            $prevRow = $prevSourcePeriod !== null ? $byPeriod->get($prevSourcePeriod) : null;
+
+            if ($curRow === null && $prevRow === null && $p !== $period) {
+                continue;
+            }
+
+            $opening = $prevRow !== null ? (float) $prevRow->qty : 0.0;
+            $closing = $curRow !== null ? (float) $curRow->qty : 0.0;
+            $costPrice = $curRow !== null
+                ? (float) $curRow->cost_price
+                : ($prevRow !== null ? (float) $prevRow->cost_price : 0.0);
+            $salePrice = $curRow !== null
+                ? (float) $curRow->sale_price
+                : ($prevRow !== null ? (float) $prevRow->sale_price : 0.0);
+
             $item = [
-                'period' => $row->period,
-                'period_label' => Carbon::createFromFormat('Y-m-d', $row->period.'-01')->format('M Y'),
+                'period' => $p,
+                'period_label' => Carbon::createFromFormat('Y-m-d', $p.'-01')->format('M Y'),
                 'opening_qty' => $opening,
                 'movement_qty' => $closing - $opening,
                 'closing_qty' => $closing,
-                'cost_price' => (float) $row->cost_price,
-                'sale_price' => (float) $row->sale_price,
-                'stock_value' => $closing * (float) $row->cost_price,
-                'description' => $row->description,
+                'cost_price' => $costPrice,
+                'sale_price' => $salePrice,
+                'stock_value' => $closing * $costPrice,
+                'description' => ($curRow->description ?? null) ?: ($prevRow->description ?? null) ?: $fallbackDescription,
             ];
-            if ($row->period === $period) {
+            if ($p === $period) {
                 $selected = $item;
             }
             $historyRows[] = $item;
-            $previousQty = $closing;
         }
         $historyRows = array_reverse($historyRows);
 
@@ -211,7 +244,7 @@ class StockMovementController extends Controller
         $outbounds = DB::table('stock_outbound_lines')
             ->where('source', $source)
             ->where('part_code', $partCode)
-            ->whereRaw('COALESCE(doc_date, invoice_date) BETWEEN ? AND ?', [$monthStart, $monthEnd])
+            ->where('period', $period)
             ->orderByRaw('COALESCE(doc_date, invoice_date) DESC')
             ->orderByDesc('id')
             ->paginate(50)

@@ -33,6 +33,7 @@ return new class extends Migration
             $table->string('invoice_no', 30)->nullable();
             $table->date('invoice_date')->nullable();
             $table->date('doc_date')->nullable()->comment('DVCHR document date');
+            $table->string('period', 7)->nullable()->comment('YYYY-MM from COALESCE(doc_date, invoice_date)');
             $table->string('job_no', 20)->nullable()->comment('CJOBN WIP');
             $table->string('voucher_no', 30)->nullable()->comment('CVCHR voucher');
             $table->string('part_code', 80);
@@ -42,6 +43,8 @@ return new class extends Migration
             $table->decimal('discount', 8, 2)->default(0);
             $table->decimal('fifo_cost', 18, 2)->default(0)->comment('AFIFO total FIFO cost');
 
+            $table->index(['source', 'period'], 'stock_outbound_period_idx');
+            $table->index(['source', 'part_code', 'period'], 'stock_outbound_part_period_idx');
             $table->index(['source', 'doc_date'], 'stock_outbound_date_idx');
             $table->index(['source', 'part_code'], 'stock_outbound_part_idx');
             $table->index(['source', 'invoice_no'], 'stock_outbound_invoice_idx');

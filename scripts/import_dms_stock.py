@@ -5,10 +5,10 @@ Sources per branch folder (e.g. ``HRMSBY PC``):
   * etstYYMM.dbf  monthly closing stock per part + gudang (only non-zero qty kept)
   * etd250.dbf    outbound part invoice lines (DMS stock OUT detail)
 
-Usage inside the app container:
+Usage inside the app container (omitting --from/--to imports all available months, e.g. Dec 2020 - Oct 2026):
   /opt/venv/bin/python scripts/import_dms_stock.py --path "/var/www/html/vehicle history" --fresh
   /opt/venv/bin/python scripts/import_dms_stock.py --path ".../vehicle history" --sources "HRMSBY PC"
-  /opt/venv/bin/python scripts/import_dms_stock.py --path "..." --from 2026-09 --to 2026-10
+  /opt/venv/bin/python scripts/import_dms_stock.py --path "..." --from 2025-10 --to 2026-10
 
 Tables must exist first: php artisan migrate --force
 """
@@ -166,14 +166,26 @@ def import_outbound(conn, source, source_dir, args):
         path = os.path.join(source_dir, candidate)
 
     cursor = conn.cursor()
-    cursor.execute("DELETE FROM stock_outbound_lines WHERE source=%s", (source,))
-    conn.commit()
+    if not args.fresh:
+        if args.start or args.end:
+            clauses = ["source=%s"]
+            params = [source]
+            if args.start:
+                clauses.append("period >= %s")
+                params.append(args.start)
+            if args.end:
+                clauses.append("period <= %s")
+                params.append(args.end)
+            cursor.execute(f"DELETE FROM stock_outbound_lines WHERE {' AND '.join(clauses)}", tuple(params))
+        else:
+            cursor.execute("DELETE FROM stock_outbound_lines WHERE source=%s", (source,))
+        conn.commit()
 
     sql = (
         "INSERT INTO stock_outbound_lines "
-        "(source, invoice_no, invoice_date, doc_date, job_no, voucher_no, part_code, description, "
+        "(source, invoice_no, invoice_date, doc_date, period, job_no, voucher_no, part_code, description, "
         "qty, price_unit, discount, fifo_cost) "
-        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
     )
     db = DBF(path, load=False, char_decode_errors="ignore")
     batch = []
@@ -188,9 +200,12 @@ def import_outbound(conn, source, source_dir, args):
             if not part_code:
                 continue
             invoice_date = clean_date(row.get("DINVN"))
-            if args.start and invoice_date and invoice_date[:7] < args.start:
+            doc_date = clean_date(row.get("DVCHR"))
+            eff_date = doc_date or invoice_date
+            period = eff_date[:7] if eff_date else None
+            if args.start and (period is None or period < args.start):
                 continue
-            if args.end and invoice_date and invoice_date[:7] > args.end:
+            if args.end and (period is None or period > args.end):
                 continue
             price = clean_num(row.get("PSALES"))
             if price == 0:
@@ -200,7 +215,8 @@ def import_outbound(conn, source, source_dir, args):
                     source,
                     clean_str(row.get("CINVN")),
                     invoice_date,
-                    clean_date(row.get("DVCHR")),
+                    doc_date,
+                    period,
                     clean_str(row.get("CJOBN")),
                     clean_str(row.get("CVCHR")),
                     part_code,

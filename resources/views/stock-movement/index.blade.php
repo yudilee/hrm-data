@@ -24,7 +24,7 @@
                 </div>
                 <div class="lg:col-span-2">
                     <label for="period" class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Period</label>
-                    <select id="period" name="period"
+                    <select id="period" name="period" onchange="this.form.submit()"
                         class="w-full bg-[#F4F8F9] dark:bg-[#001112] border border-[#DCE7E9] dark:border-[#2D3238] text-slate-900 dark:text-white text-sm rounded-xl focus:ring-2 focus:ring-[#00A1AA] focus:border-[#00A1AA] block p-2.5">
                         @foreach($periods as $p)
                             <option value="{{ $p }}" @selected($p === $period)>
@@ -35,7 +35,7 @@
                 </div>
                 <div class="lg:col-span-2">
                     <label for="warehouse" class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Warehouse</label>
-                    <select id="warehouse" name="warehouse"
+                    <select id="warehouse" name="warehouse" onchange="this.form.submit()"
                         class="w-full bg-[#F4F8F9] dark:bg-[#001112] border border-[#DCE7E9] dark:border-[#2D3238] text-slate-900 dark:text-white text-sm rounded-xl focus:ring-2 focus:ring-[#00A1AA] focus:border-[#00A1AA] block p-2.5">
                         <option value="">All warehouses</option>
                         @foreach($warehouses as $w)
@@ -147,7 +147,7 @@
                                 <td class="px-3 py-2 text-right font-mono font-bold whitespace-nowrap {{ $row->movement_qty < 0 ? 'text-rose-600 dark:text-rose-400' : ($row->movement_qty > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400') }}">
                                     {{ $row->movement_qty > 0 ? '+' : '' }}{{ number_format($row->movement_qty, 2, ',', '.') }}
                                 </td>
-                                <td class="px-3 py-2 text-right font-mono font-bold whitespace-nowrap">{{ number_format($row->qty, 2, ',', '.') }}</td>
+                                <td class="px-3 py-2 text-right font-mono font-bold whitespace-nowrap {{ $row->closing_qty == 0 ? 'text-slate-400 dark:text-slate-500' : '' }}">{{ number_format($row->closing_qty, 2, ',', '.') }}</td>
                                 <td class="px-3 py-2 text-right font-mono whitespace-nowrap">{{ number_format($row->cost_price, 0, ',', '.') }}</td>
                                 <td class="px-3 py-2 text-right font-mono whitespace-nowrap">{{ number_format($row->stock_value, 0, ',', '.') }}</td>
                             </tr>

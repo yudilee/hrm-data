@@ -13,7 +13,7 @@ class StockOutboundLine extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'source', 'invoice_no', 'invoice_date', 'doc_date', 'job_no', 'voucher_no',
+        'source', 'invoice_no', 'invoice_date', 'doc_date', 'period', 'job_no', 'voucher_no',
         'part_code', 'description', 'qty', 'price_unit', 'discount', 'fifo_cost',
     ];
 
@@ -25,4 +25,16 @@ class StockOutboundLine extends Model
         'discount' => 'float',
         'fifo_cost' => 'float',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $line): void {
+            if (empty($line->period)) {
+                $effectiveDate = $line->doc_date ?? $line->invoice_date;
+                if ($effectiveDate !== null) {
+                    $line->period = $effectiveDate->format('Y-m');
+                }
+            }
+        });
+    }
 }

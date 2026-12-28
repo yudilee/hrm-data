@@ -58,7 +58,7 @@
         <div class="px-4 py-3 border-b border-[#DCE7E9] dark:border-[#2D3238] flex flex-wrap items-center justify-between gap-2">
             <div>
                 <h3 class="text-sm font-black text-[#003D43] dark:text-white">Outbound Documents — {{ $selected['period_label'] }}</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400">DMS <span class="font-mono">etd250</span> part invoice lines for this part ({{ $monthStart }} s/d {{ $monthEnd }}).</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">DMS <span class="font-mono">etd250</span> part invoice lines ({{ $monthStart }} s/d {{ $monthEnd }}). Branch-wide (<span class="font-mono">{{ $source }}</span>) — <span class="font-mono">etd250</span> does not store Gudang AL.</p>
             </div>
         </div>
         <div class="overflow-x-auto">
@@ -126,8 +126,14 @@
                 </thead>
                 <tbody class="divide-y divide-[#DCE7E9] dark:divide-[#2D3238]">
                     @foreach($historyRows as $h)
-                        <tr class="{{ $h['period'] === $selected['period'] ? 'bg-[#E6F6F7] dark:bg-[#00A1AA]/15' : 'hover:bg-[#E6F6F7]/40 dark:hover:bg-[#00A1AA]/10' }}">
-                            <td class="px-3 py-2 font-mono font-bold whitespace-nowrap">{{ $h['period_label'] }} <span class="font-normal text-slate-400">({{ $h['period'] }})</span></td>
+                        @php
+                            $historyUrl = route('stock-movement.part', ['source' => $source, 'period' => $h['period'], 'warehouse' => $warehouse, 'part_code' => $partCode]);
+                        @endphp
+                        <tr class="cursor-pointer transition-colors {{ $h['period'] === $selected['period'] ? 'bg-[#E6F6F7] dark:bg-[#00A1AA]/15' : 'hover:bg-[#E6F6F7]/40 dark:hover:bg-[#00A1AA]/10' }}"
+                            onclick="window.location='{{ $historyUrl }}'">
+                            <td class="px-3 py-2 font-mono font-bold whitespace-nowrap text-[#003D43] dark:text-[#4DD8E0]">
+                                <a href="{{ $historyUrl }}" onclick="event.stopPropagation()">{{ $h['period_label'] }} <span class="font-normal text-slate-400">({{ $h['period'] }})</span></a>
+                            </td>
                             <td class="px-3 py-2 text-right font-mono whitespace-nowrap">{{ number_format($h['opening_qty'], 2, ',', '.') }}</td>
                             <td class="px-3 py-2 text-right font-mono font-bold whitespace-nowrap {{ $h['movement_qty'] < 0 ? 'text-rose-600 dark:text-rose-400' : ($h['movement_qty'] > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400') }}">
                                 {{ $h['movement_qty'] > 0 ? '+' : '' }}{{ number_format($h['movement_qty'], 2, ',', '.') }}
